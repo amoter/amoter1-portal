@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Noto_Serif_SC } from "next/font/google";
 import "./globals.css";
 
-export const metadata: Metadata = { title: "amoter1.com", description: "amoter 的私人空间", icons: { icon: [{ url: "/avatar-favicon-v3.png", type: "image/png", sizes: "96x96" }], shortcut: ["/avatar-favicon-v3.png"], apple: [{ url: "/avatar-favicon-v3.png", type: "image/png", sizes: "96x96" }] }, robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "amoter1.com", description: "amoter 的私人空间", icons: { icon: [{ url: "/avatar-favicon-v4-32.png", type: "image/png", sizes: "32x32" }, { url: "/avatar-favicon-v4-48.png", type: "image/png", sizes: "48x48" }, { url: "/avatar-favicon-v4-96.png", type: "image/png", sizes: "96x96" }], shortcut: ["/avatar-favicon-v4-48.png"], apple: [{ url: "/avatar-favicon-v4-96.png", type: "image/png", sizes: "96x96" }] }, robots: { index: false, follow: false } };
 const themeScript = `(() => { try { const saved = localStorage.getItem("amoter1-theme"); const theme = saved === "dark" || saved === "light" ? saved : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); document.documentElement.dataset.theme = theme; } catch {} })()`;
 const serif = Noto_Serif_SC({ subsets: ["latin", "chinese-simplified"], weight: ["400", "500", "600", "700"], display: "swap", variable: "--font-serif" });
 
