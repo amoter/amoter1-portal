@@ -4,4 +4,43 @@ import { createClient } from "@/lib/supabase/server";
 import { LoginForm } from "./login-form";
 
 export const dynamic = "force-dynamic";
-export default async function LoginPage() { if (isPortalConfigured()) { const supabase = await createClient(); const { data: { user } } = await supabase.auth.getUser(); if (user?.email?.toLowerCase() === getAllowedEmail()) redirect("/"); } return <main className="shell"><section className="card login-card"><p className="eyebrow">amoter1.com</p><h1>进入私人空间</h1><p>输入你的邮箱，我们会发送一枚一次性验证码。</p><LoginForm configured={isPortalConfigured()} /></section></main>; }
+
+type LoginPageProps = {
+  searchParams: Promise<{ error?: string; status?: string }>;
+};
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  if (isPortalConfigured()) {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (user?.email?.toLowerCase() === getAllowedEmail()) redirect("/");
+  }
+
+  const params = await searchParams;
+  const initialMessage =
+    params.status === "password-updated"
+      ? { tone: "success" as const, text: "密码已更新，请使用新密码登录。" }
+      : params.error === "invalid-recovery-link"
+        ? {
+            tone: "error" as const,
+            text: "密码重置链接无效或已过期，请重新申请。",
+          }
+        : null;
+
+  return (
+    <main className="shell">
+      <section className="card login-card">
+        <p className="eyebrow">amoter1.com</p>
+        <h1>进入私人空间</h1>
+        <p>使用登记邮箱和密码登录。</p>
+        <LoginForm
+          configured={isPortalConfigured()}
+          initialMessage={initialMessage}
+        />
+      </section>
+    </main>
+  );
+}
