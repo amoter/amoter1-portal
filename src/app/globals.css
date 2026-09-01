@@ -64,7 +64,9 @@ p { color:var(--muted); line-height:1.65; }
 .compact-header { position:relative; max-width:780px; margin:0 auto; padding-inline:12px; background:transparent; backdrop-filter:none; }
 .timeline-column { width:min(100% - 32px,720px); margin:0 auto; }
 .timeline-intro,.page-title { padding:54px 4px 28px; }
-.timeline-intro h1,.page-title h1 { margin:0 0 14px; font-size:clamp(2.15rem,7vw,3.4rem); letter-spacing:-.055em; line-height:1.12; font-weight:700; }
+.timeline-intro h1,.page-title h1 { margin:0 0 14px; font-size:clamp(2.15rem,5vw,2.8rem); letter-spacing:-.055em; line-height:1.18; font-weight:700; }
+.timeline-intro .hero-eyebrow { text-align:center; }
+.timeline-intro .hero-title { white-space:nowrap; }
 .timeline-intro p:last-child,.page-title p:last-child { max-width:35rem; margin-bottom:0; }
 .page-title { padding-top:38px; }
 
@@ -193,6 +195,7 @@ p { color:var(--muted); line-height:1.65; }
   .timeline-column { width:min(100% - 20px,720px); }
   .timeline-intro { padding:38px 4px 22px; }
   .timeline-intro h1,.page-title h1 { font-size:2.35rem; }
+  .timeline-intro .hero-title { white-space:normal; }
   .composer-textarea { min-height:112px; padding:18px 16px 10px; }
   .composer-footer { align-items:flex-end; padding:11px 12px; }
   .composer-tools { align-items:flex-start; flex-direction:column; gap:5px; }

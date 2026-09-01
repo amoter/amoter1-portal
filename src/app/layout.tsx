@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Noto_Serif_SC } from "next/font/google";
 import "./globals.css";
 
-export const metadata: Metadata = { title: "amoter1.com", description: "amoter 的私人空间", icons: { icon: "/icon.svg", shortcut: "/icon.svg", apple: "/icon.svg" }, robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "amoter1.com", description: "amoter 的私人空间", icons: { icon: [{ url: "/avatar-favicon-v2.png", type: "image/png", sizes: "96x96" }], shortcut: ["/avatar-favicon-v2.png"], apple: [{ url: "/avatar-favicon-v2.png", type: "image/png", sizes: "96x96" }] }, robots: { index: false, follow: false } };
 const themeScript = `(() => { try { const saved = localStorage.getItem("amoter1-theme"); const theme = saved === "dark" || saved === "light" ? saved : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); document.documentElement.dataset.theme = theme; } catch {} })()`;
 const serif = Noto_Serif_SC({ subsets: ["latin", "chinese-simplified"], weight: ["400", "500", "600", "700"], display: "swap", variable: "--font-serif" });
 

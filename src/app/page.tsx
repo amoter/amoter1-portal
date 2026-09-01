@@ -36,7 +36,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ m
         </nav>
       </header>
       <div className="timeline-column">
-        <section className="timeline-intro"><p className="eyebrow">TRACES IN SNOW</p><h1>人生到处知何似，应似飞鸿踏雪泥。</h1><p>泥上偶然留指爪，鸿飞那复计东西。</p></section>
+        <section className="timeline-intro"><p className="eyebrow hero-eyebrow">TRACES IN SNOW</p><h1 className="hero-title">人生到处知何似，应似飞鸿踏雪泥。</h1><p>泥上偶然留指爪，鸿飞那复计东西。</p></section>
         <TimelineClient initialPage={initialPage} months={months} selectedMonth={selectedMonth} userId={context.user.id} />
       </div>
     </main>
