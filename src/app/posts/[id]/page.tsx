@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ThreadClient } from "@/components/timeline/thread-client";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { getPortalContext, getPostDetail, getRepliesPage } from "@/lib/timeline/server";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
     <main className="portal-shell">
       <header className="site-header compact-header">
         <Link className="back-link" href="/">← 返回时间线</Link>
-        <Link className="header-link" href="/trash">回收站</Link>
+        <nav className="header-actions" aria-label="门户导航"><ThemeToggle /><Link className="header-link" href="/trash">回收站</Link></nav>
       </header>
       <div className="timeline-column thread-column">
         <div className="page-title"><p className="eyebrow">THREAD</p><h1>完整讨论</h1></div>

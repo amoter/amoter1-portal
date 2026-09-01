@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getAllowedEmail, isPortalConfigured } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { LoginForm } from "./login-form";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +34,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <main className="shell">
       <section className="card login-card">
+        <div className="login-theme-toggle"><ThemeToggle /></div>
         <p className="eyebrow">amoter1.com</p>
         <h1>进入私人空间</h1>
         <p>使用登记邮箱和密码登录。</p>

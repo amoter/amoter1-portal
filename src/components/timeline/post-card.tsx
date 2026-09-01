@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import type { TimelinePost, TimelineReply } from "@/lib/timeline/types";
 import { Composer } from "./composer";
@@ -120,7 +121,7 @@ export function PostCard({
   return (
     <article className={`post-card${detail ? " post-detail" : ""}`}>
       <header className="post-meta-row">
-        <div className="avatar" aria-hidden="true">A</div>
+        <div className="avatar" aria-hidden="true"><Image src="/avatar.jpg" alt="" width={40} height={40} /></div>
         <div>
           <strong>Amoter</strong>
           <div className="item-meta">
