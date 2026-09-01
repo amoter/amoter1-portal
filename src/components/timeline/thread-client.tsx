@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { TimelinePost, TimelineReply } from "@/lib/timeline/types";
 import { Composer } from "./composer";
 import { PostCard, ReplyItem } from "./post-card";
+import { ArrowDownIcon, IconButton } from "@/components/icons";
 
 export function ThreadClient({
   post,
@@ -63,7 +64,7 @@ function ThreadState({
       <section className="thread-replies" aria-label="全部回复">
         <div className="thread-heading"><h2>全部回复</h2><span>{post.replyCount}</span></div>
         {replies.length ? replies.map((reply) => <ReplyItem key={reply.id} reply={reply} userId={userId} onChanged={refresh} />) : <p className="thread-empty">还没有回复。</p>}
-        {cursor && <button className="load-more" type="button" onClick={() => void loadMore()} disabled={loading}>{loading ? "加载中…" : "加载更多回复"}</button>}
+        {cursor && <IconButton className="load-more" label={loading ? "正在加载更多回复" : "加载更多回复"} onClick={() => void loadMore()} disabled={loading}><ArrowDownIcon /></IconButton>}
       </section>
     </>
   );

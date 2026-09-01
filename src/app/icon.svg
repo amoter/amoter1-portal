@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <clipPath id="circle"><circle cx="32" cy="32" r="31" /></clipPath>
+  </defs>
+  <image href="/avatar.jpg" width="64" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#circle)" />
+  <circle cx="32" cy="32" r="31" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="2" />
+</svg>

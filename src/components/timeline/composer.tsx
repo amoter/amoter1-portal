@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, EditIcon, IconButton, ImagePlusIcon, SendIcon, CheckIcon } from "@/components/icons";
 import { IMAGE_BUCKET } from "@/lib/timeline/constants";
 import { prepareImage, type PreparedImage } from "@/lib/timeline/image-client";
 import type { TimelineImage, UploadDescriptor } from "@/lib/timeline/types";
@@ -178,9 +179,9 @@ export function Composer({
               <div className="composer-preview" key={item.image.id}>
                 <img src={src} alt="" />
                 <div className="preview-actions">
-                  {imageLimit > 1 && <button type="button" onClick={() => moveImage(index, -1)} disabled={index === 0 || busy} aria-label="向前移动">←</button>}
-                  {imageLimit > 1 && <button type="button" onClick={() => moveImage(index, 1)} disabled={index === images.length - 1 || busy} aria-label="向后移动">→</button>}
-                  <button type="button" onClick={() => removeImage(index)} disabled={busy} aria-label="移除图片">×</button>
+                  {imageLimit > 1 && <IconButton label="图片前移" onClick={() => moveImage(index, -1)} disabled={index === 0 || busy}><ChevronLeftIcon /></IconButton>}
+                  {imageLimit > 1 && <IconButton label="图片后移" onClick={() => moveImage(index, 1)} disabled={index === images.length - 1 || busy}><ChevronRightIcon /></IconButton>}
+                  <IconButton label="移除图片" onClick={() => removeImage(index)} disabled={busy}><CloseIcon /></IconButton>
                 </div>
               </div>
             );
@@ -190,12 +191,12 @@ export function Composer({
       <div className="composer-footer">
         <div className="composer-tools">
           <input ref={inputRef} className="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" multiple={imageLimit > 1} onChange={(event) => void addFiles(event.target.files)} />
-          <button className="icon-button" type="button" onClick={() => inputRef.current?.click()} disabled={busy || images.length >= imageLimit}>添加图片</button>
+          <IconButton className="icon-button" label="添加图片" onClick={() => inputRef.current?.click()} disabled={busy || images.length >= imageLimit}><ImagePlusIcon /></IconButton>
           <span className={body.length >= bodyLimit ? "char-count limit" : "char-count"}>{body.length}/{bodyLimit}</span>
         </div>
         <div className="composer-actions">
-          {onCancel && <button className="ghost-button small" type="button" onClick={onCancel} disabled={busy}>取消</button>}
-          <button className="primary-button small" type="button" onClick={() => void submit()} disabled={busy}>{busy ? "处理中…" : editing ? "保存" : kind === "post" ? "发布" : "回复"}</button>
+          {onCancel && <IconButton className="ghost-button small" label="取消" onClick={onCancel} disabled={busy}><CloseIcon /></IconButton>}
+          <IconButton className="primary-button small" label={busy ? "处理中" : editing ? "保存修改" : kind === "post" ? "发布帖子" : "发布回复"} onClick={() => void submit()} disabled={busy}>{busy ? <EditIcon /> : editing ? <CheckIcon /> : <SendIcon />}</IconButton>
         </div>
       </div>
       {message && <p className={busy ? "composer-message" : "composer-message error"}>{message}</p>}

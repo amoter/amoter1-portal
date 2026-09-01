@@ -34,3 +34,14 @@ declare module "next/headers" {
   };
   export function cookies(): Promise<CookieStore>;
 }
+
+declare module "next/font/google" {
+  type FontOptions = {
+    subsets?: string[];
+    weight?: string[];
+    display?: string;
+    variable?: string;
+  };
+  type FontResult = { className: string; variable: string; style: { fontFamily: string } };
+  export function Noto_Serif_SC(options: FontOptions): FontResult;
+}

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Noto_Serif_SC } from "next/font/google";
 import "./globals.css";
 
-export const metadata: Metadata = { title: "amoter1.com", description: "Amoter 的私人空间", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "amoter1.com", description: "amoter 的私人空间", icons: { icon: "/icon.svg", shortcut: "/icon.svg", apple: "/icon.svg" }, robots: { index: false, follow: false } };
 const themeScript = `(() => { try { const saved = localStorage.getItem("amoter1-theme"); const theme = saved === "dark" || saved === "light" ? saved : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); document.documentElement.dataset.theme = theme; } catch {} })()`;
+const serif = Noto_Serif_SC({ subsets: ["latin", "chinese-simplified"], weight: ["400", "500", "600", "700"], display: "swap", variable: "--font-serif" });
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="zh-CN" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head><body>{children}</body></html>;
+  return <html lang="zh-CN" className={serif.variable} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head><body>{children}</body></html>;
 }

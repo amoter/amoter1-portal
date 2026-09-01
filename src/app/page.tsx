@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { signOut } from "@/app/actions";
 import { TimelineClient } from "@/components/timeline/timeline-client";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { DownloadIcon, IconButton, IconLink, LogOutIcon, TrashIcon } from "@/components/icons";
 import { isPortalConfigured } from "@/lib/auth";
 import { getPortalContext, getTimelinePage, listMonths, normalizeMonth } from "@/lib/timeline/server";
 
@@ -26,16 +27,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ m
   return (
     <main className="portal-shell">
       <header className="site-header">
-        <Link className="brand" href="/"><span className="brand-mark"><Image src="/avatar.jpg" alt="" width={38} height={38} /></span><span><strong>amoter1.com</strong><small>私人动态</small></span></Link>
+        <Link className="brand" href="/"><span className="brand-mark"><Image src="/avatar.jpg" alt="" width={38} height={38} /></span><strong>amoter1.com</strong></Link>
         <nav className="header-actions" aria-label="门户导航">
           <ThemeToggle />
-          <a href="/api/export" className="header-link">导出备份</a>
-          <Link className="header-link" href="/trash">回收站</Link>
-          <form action={signOut}><button className="header-link" type="submit">退出</button></form>
+          <IconLink className="header-link" href="/api/export" label="导出备份"><DownloadIcon /></IconLink>
+          <Link className="header-link" href="/trash" aria-label="回收站" title="回收站"><TrashIcon /></Link>
+          <form action={signOut}><IconButton className="header-link" label="退出登录"><LogOutIcon /></IconButton></form>
         </nav>
       </header>
       <div className="timeline-column">
-        <section className="timeline-intro"><p className="eyebrow">PRIVATE TIMELINE</p><h1>让时间留下回声</h1><p>文字、图片和一路延伸的想法，都安静地留在这里。</p></section>
+        <section className="timeline-intro"><p className="eyebrow">TRACES IN SNOW</p><h1>人生到处知何似，应似飞鸿踏雪泥。</h1><p>泥上偶然留指爪，鸿飞那复计东西。</p></section>
         <TimelineClient initialPage={initialPage} months={months} selectedMonth={selectedMonth} userId={context.user.id} />
       </div>
     </main>

@@ -2,6 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ChevronLeftIcon, IconButton, LockIcon, MailIcon } from "@/components/icons";
 
 type Message = { tone: "error" | "success"; text: string } | null;
 type Mode = "login" | "reset";
@@ -103,23 +104,11 @@ export function LoginForm({
             required
           />
         </label>
-        <button
-          className="primary-button"
-          type="submit"
-          disabled={pending || !configured}
-        >
-          {pending ? "正在发送…" : "发送密码重置邮件"}
-        </button>
-        <button
-          className="text-button"
-          type="button"
-          onClick={() => {
+        <IconButton className="primary-button" type="submit" label={pending ? "正在发送密码重置邮件" : "发送密码重置邮件"} disabled={pending || !configured}><MailIcon /></IconButton>
+        <IconButton className="text-button" label="返回密码登录" onClick={() => {
             setMode("login");
             setMessage(null);
-          }}
-        >
-          返回密码登录
-        </button>
+          }}><ChevronLeftIcon /></IconButton>
         {message && <p className={`notice ${message.tone}`}>{message.text}</p>}
         <p className="login-hint">重置链接仅发送给获准访问的邮箱。</p>
       </form>
@@ -152,23 +141,11 @@ export function LoginForm({
           required
         />
       </label>
-      <button
-        className="primary-button"
-        type="submit"
-        disabled={pending || !configured}
-      >
-        {pending ? "正在登录…" : "登录"}
-      </button>
-      <button
-        className="text-button"
-        type="button"
-        onClick={() => {
+      <IconButton className="primary-button" type="submit" label={pending ? "正在登录" : "登录"} disabled={pending || !configured}><LockIcon /></IconButton>
+      <IconButton className="text-button" label="忘记密码" onClick={() => {
           setMode("reset");
           setMessage(null);
-        }}
-      >
-        忘记密码？
-      </button>
+        }}><MailIcon /></IconButton>
       {message && <p className={`notice ${message.tone}`}>{message.text}</p>}
       <p className="login-hint">仅限获准的邮箱访问。</p>
     </form>

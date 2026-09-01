@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { IconButton, MoonIcon, SunIcon } from "./icons";
 
 type Theme = "light" | "dark";
 const STORAGE_KEY = "amoter1-theme";
@@ -38,10 +39,5 @@ export function ThemeToggle() {
   }
 
   const dark = theme === "dark";
-  return (
-    <button className="theme-toggle" type="button" onClick={toggle} aria-label={dark ? "切换到明亮模式" : "切换到夜间模式"} title={dark ? "切换到明亮模式" : "切换到夜间模式"}>
-      <span aria-hidden="true">{dark ? "☀" : "☾"}</span>
-      <span>{dark ? "明亮" : "夜间"}</span>
-    </button>
-  );
+  return <IconButton className="theme-toggle" label={dark ? "切换到明亮模式" : "切换到夜间模式"} onClick={toggle}>{dark ? <SunIcon /> : <MoonIcon />}</IconButton>;
 }

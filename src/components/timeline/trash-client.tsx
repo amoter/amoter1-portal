@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatTimelineTime } from "./content";
+import { IconButton, RestoreIcon, TrashIcon } from "@/components/icons";
 
 type TrashData = {
   posts: Array<{ id: string; body: string; publishedAt: string; deletedAt: string }>;
@@ -42,8 +43,8 @@ export function TrashClient({ data }: { data: TrashData }) {
   return (
     <>
       {empty && <div className="empty-state"><span>✓</span><h3>回收站是空的</h3><p>移除的帖子和回复会出现在这里。</p></div>}
-      {data.posts.length > 0 && <section className="trash-section"><h2>帖子</h2>{data.posts.map((post) => <article className="trash-card" key={post.id}><div><p>{post.body || "[图片帖子]"}</p><span>发布于 {formatTimelineTime(post.publishedAt)} · 删除于 {formatTimelineTime(post.deletedAt)}</span><small>恢复帖子时，它未被单独删除的回复也会回来。</small></div><div className="trash-actions"><button type="button" onClick={() => void run(post.id, "posts", "restore")} disabled={busyId === post.id}>恢复</button><button className="danger" type="button" onClick={() => void run(post.id, "posts", "purge")} disabled={busyId === post.id}>永久删除</button></div></article>)}</section>}
-      {data.replies.length > 0 && <section className="trash-section"><h2>单独删除的回复</h2>{data.replies.map((reply) => <article className="trash-card" key={reply.id}><div><p>{reply.body || "[图片回复]"}</p><span>原帖：{reply.parentBody.slice(0, 60) || "[图片帖子]"}</span></div><div className="trash-actions"><button type="button" onClick={() => void run(reply.id, "replies", "restore")} disabled={busyId === reply.id}>恢复</button><button className="danger" type="button" onClick={() => void run(reply.id, "replies", "purge")} disabled={busyId === reply.id}>永久删除</button></div></article>)}</section>}
+      {data.posts.length > 0 && <section className="trash-section"><h2>帖子</h2>{data.posts.map((post) => <article className="trash-card" key={post.id}><div><p>{post.body || "[图片帖子]"}</p><span>发布于 {formatTimelineTime(post.publishedAt)} · 删除于 {formatTimelineTime(post.deletedAt)}</span><small>恢复帖子时，它未被单独删除的回复也会回来。</small></div><div className="trash-actions"><IconButton label="恢复帖子" onClick={() => void run(post.id, "posts", "restore")} disabled={busyId === post.id}><RestoreIcon /></IconButton><IconButton className="danger" label="永久删除帖子" onClick={() => void run(post.id, "posts", "purge")} disabled={busyId === post.id}><TrashIcon /></IconButton></div></article>)}</section>}
+      {data.replies.length > 0 && <section className="trash-section"><h2>单独删除的回复</h2>{data.replies.map((reply) => <article className="trash-card" key={reply.id}><div><p>{reply.body || "[图片回复]"}</p><span>原帖：{reply.parentBody.slice(0, 60) || "[图片帖子]"}</span></div><div className="trash-actions"><IconButton label="恢复回复" onClick={() => void run(reply.id, "replies", "restore")} disabled={busyId === reply.id}><RestoreIcon /></IconButton><IconButton className="danger" label="永久删除回复" onClick={() => void run(reply.id, "replies", "purge")} disabled={busyId === reply.id}><TrashIcon /></IconButton></div></article>)}</section>}
       {error && <p className="inline-error centered">{error}</p>}
     </>
   );

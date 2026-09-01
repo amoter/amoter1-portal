@@ -2,6 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import { CheckIcon, IconButton } from "@/components/icons";
 
 type Message = { tone: "error" | "success"; text: string } | null;
 
@@ -75,9 +76,7 @@ export function UpdatePasswordForm() {
           required
         />
       </label>
-      <button className="primary-button" type="submit" disabled={pending}>
-        {pending ? "正在更新…" : "更新密码"}
-      </button>
+      <IconButton className="primary-button" type="submit" label={pending ? "正在更新密码" : "更新密码"} disabled={pending}><CheckIcon /></IconButton>
       {message && <p className={`notice ${message.tone}`}>{message.text}</p>}
     </form>
   );
