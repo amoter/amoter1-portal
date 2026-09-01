@@ -22,7 +22,9 @@ export function TimelineClient({
   selectedMonth: string;
   userId: string;
 }) {
-  const resetKey = `${selectedMonth}:${initialPage.posts.map((post) => `${post.id}:${post.updatedAt}:${post.replyCount}`).join("|")}`;
+  const resetKey = `${selectedMonth}:${initialPage.posts
+    .map((post) => `${post.id}:${post.updatedAt}:${post.replyCount}:${post.recentReplies.map((reply) => `${reply.id}:${reply.updatedAt}`).join(",")}`)
+    .join("|")}`;
   return <TimelineState key={resetKey} initialPage={initialPage} months={months} selectedMonth={selectedMonth} userId={userId} />;
 }
 
