@@ -27,7 +27,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ m
   return (
     <main className="portal-shell">
       <header className="site-header">
-        <Link className="brand" href="/"><span className="brand-mark"><Image src="/avatar.jpg" alt="" width={38} height={38} /></span><strong>amoter1.com</strong></Link>
+        <Link className="brand" href="/"><span className="brand-mark"><Image src="/favicon-feather-v1-96.png" alt="" width={38} height={38} /></span><strong>amoter1.com</strong></Link>
         <nav className="header-actions" aria-label="门户导航">
           <ThemeToggle />
           <IconLink className="header-link" href="/api/export" label="导出备份"><DownloadIcon /></IconLink>
