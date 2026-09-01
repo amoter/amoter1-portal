@@ -1,36 +1,44 @@
 # amoter1.com
 
-一个只供本人使用的 Next.js 私人门户。当前版本提供邮箱密码登录、密码恢复、受保护首页和服务器端唯一邮箱限制，为后续知识库预留基础。
+一个只供本人使用的 Next.js 私人动态门户。支持邮箱密码登录、密码恢复、按月发布图文动态、单层回复、回收站和完整 ZIP 备份。
+
+## 内容功能
+
+- 主帖最多 1000 字和 4 张图片；回复最多 500 字和 1 张图片。
+- 文字和图片至少填写一种；帖子按上海时区归档，编辑不会改变发布时间。
+- JPEG、PNG、WebP 会在浏览器中压缩为长边不超过 1920 像素、最大 4MB 的 WebP；不保存原图。
+- 首页显示每帖最近 3 条回复，详情页展示完整单层讨论。
+- 主帖和回复使用软删除；回收站不会自动清空，永久删除需要二次确认。
+- `/api/export` 下载含 JSON、清单和全部存储图片的 ZIP 备份，包括回收站内容。
 
 ## 本地运行
 
 1. 复制 `.env.example` 为 `.env.local`，填入 Supabase URL、publishable key 和唯一允许访问的邮箱。
-2. 在 Supabase Authentication 中关闭 **Allow new users to sign up**，并保留该邮箱对应的用户。
-3. 在 Authentication 的密码安全设置中将最小密码长度设为 10。
+2. 在 Supabase SQL Editor 执行 `supabase/migrations/20260901000000_private_timeline.sql`，创建业务表、RLS 策略及私有图片 bucket。
+3. 保持 Authentication 的公开注册关闭，并将最小密码长度设为 10。
 4. 在 URL Configuration 中保留 Site URL `https://amoter1.com`，并添加：
    - `http://localhost:3000/auth/confirm`
    - `https://amoter1.com/auth/confirm`
-5. 将 Supabase 的 Reset Password 邮件模板链接配置为：
+5. Reset Password 邮件模板链接保持为：
 
    ```html
    <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=recovery">重置密码</a>
    ```
 
-6. 执行 `npm run dev`，访问 `http://localhost:3000`。
+6. 执行 `npm install` 和 `npm run dev`，访问 `http://localhost:3000`。
 
-现有用户如果还没有密码，在登录页点击“忘记密码”，通过恢复邮件设置首次密码。密码只由 Supabase 处理，不要将密码写入源码、环境变量或文档。
+## 上线检查
 
-## 部署到 Vercel
-
-1. 将此目录推送到私有 GitHub 仓库。
-2. 在 Vercel 中继续为 Production、Preview 和 Development 配置 Supabase 连接变量及 `PRIVATE_EMAIL`。
-3. 部署前确认 Supabase 恢复邮件模板和生产回调地址已经配置。
-4. 先测试恢复邮件与首次密码设置，再测试新密码登录、退出和未登录跳转。
+- 在 Vercel 的 Production、Preview 和 Development 环境保留 Supabase 连接变量及 `PRIVATE_EMAIL`。
+- 先应用添加式 SQL migration，再部署依赖新表的应用版本。
+- 验证发帖、图片、回复、月份切换、软删除、恢复、永久删除和 ZIP 导出。
+- 执行 `npm run lint` 与 `npm run build`。
+- 上线重要内容前下载 ZIP 并确认 `posts.json` 与图片可正常打开。
 
 ## 安全说明
 
-- 公开注册保持关闭；登录和密码恢复接口都会在服务器端检查 `PRIVATE_EMAIL`。
+- 应用层和数据库层都会限制 `amoter1119@gmail.com`，所有业务表按 `auth.uid()` 启用 RLS。
+- 图片 bucket 为私有，页面只使用短期签名地址，不生成公开 URL。
+- 浏览器使用现有用户会话直传压缩图片；仓库和前端不使用 `service_role` key。
 - 登录失败和密码恢复请求不泄露允许邮箱或账户是否存在。
-- Resend 只用于发送密码恢复邮件，并继续通过 Supabase 自定义 SMTP 集成。
-- 不要把 Supabase `service_role` key 放入前端变量或仓库。
-- 加入知识库时，为每张表启用 Row Level Security，并按 `auth.uid()` 隔离数据。
+- 密码仅由 Supabase 安全处理，不要写入源码、环境变量、文档或聊天记录。

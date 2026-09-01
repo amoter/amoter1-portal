@@ -1,6 +1,26 @@
 declare module "next/navigation" {
   export function redirect(url: string): never;
-  export function useRouter(): { replace(url: string): void; refresh(): void };
+  export function notFound(): never;
+  export function useRouter(): { push(url: string): void; replace(url: string): void; refresh(): void };
+}
+
+declare module "next/link" {
+  import type { AnchorHTMLAttributes, ReactNode } from "react";
+  type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; children?: ReactNode };
+  export default function Link(props: LinkProps): ReactNode;
+}
+
+declare module "next/image" {
+  import type { ImgHTMLAttributes, ReactNode } from "react";
+  type ImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "width" | "height"> & {
+    src: string;
+    width: number;
+    height: number;
+    alt: string;
+    sizes?: string;
+    unoptimized?: boolean;
+  };
+  export default function Image(props: ImageProps): ReactNode;
 }
 
 declare module "next/headers" {

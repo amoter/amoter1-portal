@@ -1,0 +1,10 @@
+export const IMAGE_BUCKET = "post-images";
+export const POST_BODY_LIMIT = 1000;
+export const REPLY_BODY_LIMIT = 500;
+export const POST_IMAGE_LIMIT = 4;
+export const INPUT_IMAGE_LIMIT_BYTES = 20 * 1024 * 1024;
+export const STORED_IMAGE_LIMIT_BYTES = 4 * 1024 * 1024;
+export const IMAGE_LONG_EDGE = 1920;
+export const SIGNED_URL_TTL_SECONDS = 60 * 60;
+export const POSTS_PER_PAGE = 20;
+export const REPLIES_PER_PAGE = 30;
