@@ -32,7 +32,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ m
           <ThemeToggle />
           <IconLink className="header-link" href="/api/export" label="导出备份"><DownloadIcon /></IconLink>
           <Link className="header-link" href="/trash" aria-label="回收站" title="回收站"><TrashIcon /></Link>
-          <form action={signOut}><IconButton className="header-link" label="退出登录"><LogOutIcon /></IconButton></form>
+          <form action={signOut}><IconButton type="submit" className="header-link" label="退出登录"><LogOutIcon /></IconButton></form>
         </nav>
       </header>
       <div className="timeline-column">
