@@ -19,6 +19,7 @@ export function SendIcon(props: IconProps) { return <Icon {...props}><path d="m2
 export function CloseIcon(props: IconProps) { return <Icon {...props}><path d="m6 6 12 12M18 6 6 18" /></Icon>; }
 export function ChevronLeftIcon(props: IconProps) { return <Icon {...props}><path d="m15 18-6-6 6-6" /></Icon>; }
 export function ChevronRightIcon(props: IconProps) { return <Icon {...props}><path d="m9 18 6-6-6-6" /></Icon>; }
+export function ArrowRightIcon(props: IconProps) { return <Icon {...props}><path d="M5 12h14M13 6l6 6-6 6" /></Icon>; }
 export function ArrowDownIcon(props: IconProps) { return <Icon {...props}><path d="M12 4v15M6 13l6 6 6-6" /></Icon>; }
 export function RestoreIcon(props: IconProps) { return <Icon {...props}><path d="M4 11a8 8 0 1 1 2.3 5.7M4 5v6h6" /></Icon>; }
 export function CheckIcon(props: IconProps) { return <Icon {...props}><path d="m5 12 4 4L19 6" /></Icon>; }

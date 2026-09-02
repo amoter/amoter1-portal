@@ -2,7 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeftIcon, IconButton, LockIcon, MailIcon } from "@/components/icons";
+import { ArrowRightIcon, ChevronLeftIcon, IconButton } from "@/components/icons";
 
 type Message = { tone: "error" | "success"; text: string } | null;
 type Mode = "login" | "reset";
@@ -104,7 +104,9 @@ export function LoginForm({
             required
           />
         </label>
-        <IconButton className="primary-button" type="submit" label={pending ? "正在发送密码重置邮件" : "发送密码重置邮件"} disabled={pending || !configured}><MailIcon /></IconButton>
+        <button className="primary-button login-submit" type="submit" disabled={pending || !configured} aria-label={pending ? "正在发送密码重置邮件" : "发送密码重置邮件"}>
+          <span>{pending ? "发送中…" : "发送重置邮件"}</span><ArrowRightIcon size={17} />
+        </button>
         <IconButton className="text-button" label="返回密码登录" onClick={() => {
             setMode("login");
             setMessage(null);
@@ -141,11 +143,13 @@ export function LoginForm({
           required
         />
       </label>
-      <IconButton className="primary-button" type="submit" label={pending ? "正在登录" : "登录"} disabled={pending || !configured}><LockIcon /></IconButton>
-      <IconButton className="text-button" label="忘记密码" onClick={() => {
+      <button className="primary-button login-submit" type="submit" disabled={pending || !configured} aria-label={pending ? "正在登录" : "进入私人空间"}>
+        <span>{pending ? "进入中…" : "进入"}</span><ArrowRightIcon size={17} />
+      </button>
+      <button className="text-button login-secondary-link" type="button" aria-label="找回密码或使用魔法链接" onClick={() => {
           setMode("reset");
           setMessage(null);
-        }}><MailIcon /></IconButton>
+        }}>找回密码 / 魔法链接</button>
       {message && <p className={`notice ${message.tone}`}>{message.text}</p>}
       <p className="login-hint">仅限获准的邮箱访问。</p>
     </form>
