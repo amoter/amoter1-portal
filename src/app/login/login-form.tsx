@@ -146,10 +146,10 @@ export function LoginForm({
       <button className="primary-button login-submit" type="submit" disabled={pending || !configured} aria-label={pending ? "正在登录" : "进入私人空间"}>
         <span>{pending ? "进入中…" : "进入"}</span><ArrowRightIcon size={17} />
       </button>
-      <button className="text-button login-secondary-link" type="button" aria-label="找回密码或使用魔法链接" onClick={() => {
+      <button className="text-button login-secondary-link" type="button" aria-label="找回密码" onClick={() => {
           setMode("reset");
           setMessage(null);
-        }}>找回密码 / 魔法链接</button>
+        }}>找回密码</button>
       {message && <p className={`notice ${message.tone}`}>{message.text}</p>}
       <p className="login-hint">仅限获准的邮箱访问。</p>
     </form>
