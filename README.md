@@ -12,11 +12,12 @@
 - `/api/export` 下载含 JSON、清单和全部存储图片的 ZIP 备份，包括回收站内容。
 - 顶部导航使用纯图标操作，并提供明亮/夜间模式切换；首次访问跟随系统，手动选择后保存在当前浏览器。
 - 网站头像、圆形帖子头像和浏览器 Favicon 使用同一张个人插画。
+- `/transfer` 提供临时原图传输：仅支持 JPEG、PNG、WebP，单张最大 10MB，保留原始格式和元数据，上传后 24 小时过期。
 
 ## 本地运行
 
 1. 复制 `.env.example` 为 `.env.local`，填入 Supabase URL、publishable key 和唯一允许访问的邮箱。
-2. 在 Supabase SQL Editor 执行 `supabase/migrations/20260901000000_private_timeline.sql`，创建业务表、RLS 策略及私有图片 bucket。
+2. 在 Supabase SQL Editor 依次执行 `supabase/migrations/20260901000000_private_timeline.sql` 和 `supabase/migrations/20260903000000_image_transfers.sql`，创建业务表、RLS 策略及私有图片 bucket。
 3. 保持 Authentication 的公开注册关闭，并将最小密码长度设为 10。
 4. 在 URL Configuration 中保留 Site URL `https://amoter1.com`，并添加：
    - `http://localhost:3000/auth/confirm`
@@ -34,6 +35,7 @@
 - 在 Vercel 的 Production、Preview 和 Development 环境保留 Supabase 连接变量及 `PRIVATE_EMAIL`。
 - 先应用添加式 SQL migration，再部署依赖新表的应用版本。
 - 验证发帖、图片、回复、月份切换、软删除、恢复、永久删除和 ZIP 导出。
+- 验证 `/transfer` 的原图上传、跨设备下载、手动删除和 24 小时过期清理。
 - 执行 `npm run lint` 与 `npm run build`。
 - 上线重要内容前下载 ZIP 并确认 `posts.json` 与图片可正常打开。
 
@@ -42,5 +44,6 @@
 - 应用层和数据库层都会限制 `amoter1119@gmail.com`，所有业务表按 `auth.uid()` 启用 RLS。
 - 图片 bucket 为私有，页面只使用短期签名地址，不生成公开 URL。
 - 浏览器使用现有用户会话直传压缩图片；仓库和前端不使用 `service_role` key。
+- 临时传输使用独立的私有 `image-transfers` bucket，不改变动态区的 4MB WebP 压缩限制。将 `supabase/functions/cleanup-transfers` 部署为 Supabase Edge Function，并配置定时任务每小时调用；`SUPABASE_SERVICE_ROLE_KEY` 只保存在 Edge Function 环境变量中。
 - 登录失败和密码恢复请求不泄露允许邮箱或账户是否存在。
 - 密码仅由 Supabase 安全处理，不要写入源码、环境变量、文档或聊天记录。
