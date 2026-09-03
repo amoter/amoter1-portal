@@ -15,6 +15,7 @@ export function ReplyIcon(props: IconProps) { return <Icon {...props}><path d="M
 export function ThreadIcon(props: IconProps) { return <Icon {...props}><path d="M5 5h14v10H8l-3 3V5Z" /><path d="M8 9h8M8 12h5" /></Icon>; }
 export function EditIcon(props: IconProps) { return <Icon {...props}><path d="m4 16.5-.8 3.3 3.3-.8L18 7.5a2.1 2.1 0 0 0-3-3L4 16.5Z" /><path d="m13.5 6.5 4 4" /></Icon>; }
 export function ImagePlusIcon(props: IconProps) { return <Icon {...props}><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9" r="1.5" /><path d="m21 15-4-4-7 7M16 4v5M13.5 6.5h5" /></Icon>; }
+export function PlusIcon(props: IconProps) { return <Icon {...props}><path d="M12 5v14M5 12h14" /></Icon>; }
 export function SendIcon(props: IconProps) { return <Icon {...props}><path d="m21 3-7.2 18-3.8-8L2 9.2 21 3Z" /><path d="M10 13 21 3" /></Icon>; }
 export function CloseIcon(props: IconProps) { return <Icon {...props}><path d="m6 6 12 12M18 6 6 18" /></Icon>; }
 export function ChevronLeftIcon(props: IconProps) { return <Icon {...props}><path d="m15 18-6-6 6-6" /></Icon>; }

@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, EditIcon, IconButton, ImagePlusIcon, SendIcon, CheckIcon } from "@/components/icons";
+import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, EditIcon, IconButton, PlusIcon, SendIcon, CheckIcon } from "@/components/icons";
 import { IMAGE_BUCKET } from "@/lib/timeline/constants";
 import { prepareImage, type PreparedImage } from "@/lib/timeline/image-client";
 import type { TimelineImage, UploadDescriptor } from "@/lib/timeline/types";
@@ -191,7 +191,7 @@ export function Composer({
       <div className="composer-footer">
         <div className="composer-tools">
           <input ref={inputRef} className="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" multiple={imageLimit > 1} onChange={(event) => void addFiles(event.target.files)} />
-          <IconButton className="icon-button" label="添加图片" onClick={() => inputRef.current?.click()} disabled={busy || images.length >= imageLimit}><ImagePlusIcon /></IconButton>
+          <IconButton className="icon-button" label="添加图片" onClick={() => inputRef.current?.click()} disabled={busy || images.length >= imageLimit}><PlusIcon /></IconButton>
           <span className={body.length >= bodyLimit ? "char-count limit" : "char-count"}>{body.length}/{bodyLimit}</span>
         </div>
         <div className="composer-actions">
