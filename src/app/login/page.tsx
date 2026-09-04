@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import Image from "next/image";
+import { PersonalAvatar } from "@/components/common/personal-avatar";
 import { getAllowedEmail, isPortalConfigured } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { LoginForm } from "./login-form";
@@ -35,15 +35,14 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <main className="shell">
       <section className="card login-card">
-        <div className="login-theme-toggle"><ThemeToggle /></div>
-        <div className="login-avatar"><Image src="/avatar.jpg" alt="" width={64} height={64} /></div>
+        <div className="login-theme-toggle">
+          <ThemeToggle />
+        </div>
+        <PersonalAvatar size="large" />
         <p className="eyebrow login-brand">amoter1.com</p>
         <h1>进入私人空间</h1>
         <p className="login-subtitle">使用登记邮箱和密码登录。</p>
-        <LoginForm
-          configured={isPortalConfigured()}
-          initialMessage={initialMessage}
-        />
+        <LoginForm configured={isPortalConfigured()} initialMessage={initialMessage} />
       </section>
     </main>
   );

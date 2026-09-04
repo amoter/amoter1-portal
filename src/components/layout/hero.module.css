@@ -1,0 +1,58 @@
+.hero {
+  padding: 54px 4px 28px;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: var(--accent);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55em;
+  margin: 0 0 14px;
+  font-size: clamp(2.15rem, 5vw, 2.8rem);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1.18;
+  white-space: nowrap;
+}
+
+.title span,
+.subtitle span {
+  display: inline-block;
+}
+
+.subtitle {
+  display: flex;
+  gap: 0.8em;
+  max-width: 35rem;
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding: 38px 4px 22px;
+  }
+
+  .title {
+    display: grid;
+    gap: 2px;
+    font-size: 1.9rem;
+    line-height: 1.28;
+    white-space: normal;
+  }
+
+  .subtitle {
+    display: grid;
+    gap: 2px;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+}

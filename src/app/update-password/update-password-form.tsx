@@ -2,7 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckIcon, IconButton } from "@/components/icons";
+import { CheckIcon, IconButton } from "@/components/common/icons";
 
 type Message = { tone: "error" | "success"; text: string } | null;
 
@@ -38,9 +38,7 @@ export function UpdatePasswordForm() {
     if (!response.ok) {
       setMessage({
         tone: "error",
-        text:
-          result.message ??
-          "暂时无法更新密码，请重新打开恢复邮件中的链接再试。",
+        text: result.message ?? "暂时无法更新密码，请重新打开恢复邮件中的链接再试。",
       });
       setPending(false);
       return;
@@ -76,7 +74,14 @@ export function UpdatePasswordForm() {
           required
         />
       </label>
-      <IconButton className="primary-button" type="submit" label={pending ? "正在更新密码" : "更新密码"} disabled={pending}><CheckIcon /></IconButton>
+      <IconButton
+        className="primary-button"
+        type="submit"
+        label={pending ? "正在更新密码" : "更新密码"}
+        disabled={pending}
+      >
+        <CheckIcon />
+      </IconButton>
       {message && <p className={`notice ${message.tone}`}>{message.text}</p>}
     </form>
   );

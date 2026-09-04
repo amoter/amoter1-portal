@@ -10,10 +10,28 @@ export async function GET() {
   try {
     const context = await requireApiContext();
     const [postsResult, postImagesResult, repliesResult, replyImagesResult] = await Promise.all([
-      context.supabase.from("posts").select("*").eq("user_id", context.user.id).eq("status", "published").order("published_at"),
-      context.supabase.from("post_images").select("*").eq("user_id", context.user.id).order("sort_order"),
-      context.supabase.from("post_replies").select("*").eq("user_id", context.user.id).eq("status", "published").order("published_at"),
-      context.supabase.from("reply_images").select("*").eq("user_id", context.user.id).order("created_at"),
+      context.supabase
+        .from("posts")
+        .select("*")
+        .eq("user_id", context.user.id)
+        .eq("status", "published")
+        .order("published_at"),
+      context.supabase
+        .from("post_images")
+        .select("*")
+        .eq("user_id", context.user.id)
+        .order("sort_order"),
+      context.supabase
+        .from("post_replies")
+        .select("*")
+        .eq("user_id", context.user.id)
+        .eq("status", "published")
+        .order("published_at"),
+      context.supabase
+        .from("reply_images")
+        .select("*")
+        .eq("user_id", context.user.id)
+        .order("created_at"),
     ]);
     for (const result of [postsResult, postImagesResult, repliesResult, replyImagesResult]) {
       if (result.error) throw result.error;
@@ -28,7 +46,8 @@ export async function GET() {
       version: 1,
       exportedAt,
       timezone: "Asia/Shanghai",
-      imageNote: "Images are the compressed WebP files stored by the portal; original uploads are not retained.",
+      imageNote:
+        "Images are the compressed WebP files stored by the portal; original uploads are not retained.",
       counts: {
         posts: posts.length,
         postImages: postImages.length,
@@ -61,7 +80,9 @@ export async function GET() {
           ...replyImages.map((image) => image.storage_path),
         ];
         for (const path of paths) {
-          const { data: blob, error } = await context.supabase.storage.from(IMAGE_BUCKET).download(path);
+          const { data: blob, error } = await context.supabase.storage
+            .from(IMAGE_BUCKET)
+            .download(path);
           if (error) throw error;
           archive.append(Buffer.from(await blob.arrayBuffer()), { name: `images/${path}` });
         }

@@ -1,0 +1,56 @@
+/* Portal frame */
+.portal-shell {
+  min-height: 100vh;
+  padding-bottom: 72px;
+}
+.theme-toggle {
+  width: 38px;
+  min-height: 38px;
+  justify-content: center;
+  padding: 0;
+}
+.theme-toggle:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+.theme-icon {
+  display: inline-flex;
+}
+.theme-icon-dark {
+  display: none;
+}
+[data-theme="dark"] .theme-icon-light {
+  display: none;
+}
+[data-theme="dark"] .theme-icon-dark {
+  display: inline-flex;
+}
+.login-card {
+  position: relative;
+}
+.login-theme-toggle {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+}
+.timeline-column {
+  width: min(100% - 32px, 720px);
+  margin: 0 auto;
+}
+.page-title {
+  padding: 54px 4px 28px;
+}
+.page-title h1 {
+  margin: 0 0 14px;
+  font-size: clamp(2.15rem, 5vw, 2.8rem);
+  letter-spacing: -0.055em;
+  line-height: 1.18;
+  font-weight: 700;
+}
+.page-title p:last-child {
+  max-width: 35rem;
+  margin-bottom: 0;
+}
+.page-title {
+  padding-top: 38px;
+}

@@ -9,12 +9,8 @@ import {
   REPLIES_PER_PAGE,
   SIGNED_URL_TTL_SECONDS,
 } from "./constants";
-import type {
-  TimelineImage,
-  TimelinePage,
-  TimelinePost,
-  TimelineReply,
-} from "./types";
+import { currentShanghaiMonth, monthBounds } from "./date";
+import type { TimelineImage, TimelinePage, TimelinePost, TimelineReply } from "./types";
 
 type PortalContext = { supabase: SupabaseClient; user: User };
 type Cursor = { publishedAt: string; id: string };
@@ -55,32 +51,6 @@ export async function getPortalContext(): Promise<PortalContext | null> {
   } = await supabase.auth.getUser();
   if (!user || user.email?.toLowerCase() !== getAllowedEmail()) return null;
   return { supabase, user };
-}
-
-export function currentShanghaiMonth(date = new Date()) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Shanghai",
-    year: "numeric",
-    month: "2-digit",
-  }).formatToParts(date);
-  const year = parts.find((part) => part.type === "year")?.value;
-  const month = parts.find((part) => part.type === "month")?.value;
-  return `${year}-${month}`;
-}
-
-export function normalizeMonth(value?: string | null) {
-  if (!value || !/^\d{4}-(0[1-9]|1[0-2])$/.test(value)) return currentShanghaiMonth();
-  return value;
-}
-
-export function monthBounds(month: string) {
-  const [year, monthNumber] = month.split("-").map(Number);
-  const nextYear = monthNumber === 12 ? year + 1 : year;
-  const nextMonth = monthNumber === 12 ? 1 : monthNumber + 1;
-  return {
-    start: `${month}-01T00:00:00+08:00`,
-    end: `${nextYear}-${String(nextMonth).padStart(2, "0")}-01T00:00:00+08:00`,
-  };
 }
 
 function encodeCursor(row: Cursor) {
@@ -172,28 +142,30 @@ export async function getTimelinePage(
   const last = pageRows.at(-1);
   return {
     posts,
-    nextCursor: hasMore && last ? encodeCursor({ publishedAt: last.published_at, id: last.id }) : null,
+    nextCursor:
+      hasMore && last ? encodeCursor({ publishedAt: last.published_at, id: last.id }) : null,
   };
 }
 
 async function hydratePosts(context: PortalContext, posts: PostRow[]): Promise<TimelinePost[]> {
   if (!posts.length) return [];
   const postIds = posts.map((post) => post.id);
-  const [{ data: imageData, error: imageError }, { data: replyData, error: replyError }] = await Promise.all([
-    context.supabase
-      .from("post_images")
-      .select("id,post_id,storage_path,width,height,byte_size,sort_order")
-      .in("post_id", postIds)
-      .order("sort_order", { ascending: true }),
-    context.supabase
-      .from("post_replies")
-      .select("id,post_id,body,published_at,updated_at,deleted_at")
-      .in("post_id", postIds)
-      .eq("status", "published")
-      .is("deleted_at", null)
-      .order("published_at", { ascending: false })
-      .limit(5000),
-  ]);
+  const [{ data: imageData, error: imageError }, { data: replyData, error: replyError }] =
+    await Promise.all([
+      context.supabase
+        .from("post_images")
+        .select("id,post_id,storage_path,width,height,byte_size,sort_order")
+        .in("post_id", postIds)
+        .order("sort_order", { ascending: true }),
+      context.supabase
+        .from("post_replies")
+        .select("id,post_id,body,published_at,updated_at,deleted_at")
+        .in("post_id", postIds)
+        .eq("status", "published")
+        .is("deleted_at", null)
+        .order("published_at", { ascending: false })
+        .limit(5000),
+    ]);
   if (imageError) throw imageError;
   if (replyError) throw replyError;
 
@@ -272,7 +244,11 @@ export async function getPostDetail(context: PortalContext, postId: string) {
   return hydrated[0] ?? null;
 }
 
-export async function getRepliesPage(context: PortalContext, postId: string, cursorValue?: string | null) {
+export async function getRepliesPage(
+  context: PortalContext,
+  postId: string,
+  cursorValue?: string | null,
+) {
   const cursor = decodeCursor(cursorValue);
   let query = context.supabase
     .from("post_replies")
@@ -308,33 +284,39 @@ export async function getRepliesPage(context: PortalContext, postId: string, cur
   const last = pageRows.at(-1);
   return {
     replies: pageRows.map((reply) => mapReply(reply, imageByReply.get(reply.id) ?? null)),
-    nextCursor: hasMore && last ? encodeCursor({ publishedAt: last.published_at, id: last.id }) : null,
+    nextCursor:
+      hasMore && last ? encodeCursor({ publishedAt: last.published_at, id: last.id }) : null,
   };
 }
 
 export async function getTrashData(context: PortalContext) {
-  const [{ data: postData, error: postError }, { data: replyData, error: replyError }] = await Promise.all([
-    context.supabase
-      .from("posts")
-      .select("id,body,published_at,updated_at,deleted_at")
-      .eq("user_id", context.user.id)
-      .eq("status", "published")
-      .not("deleted_at", "is", null)
-      .order("deleted_at", { ascending: false }),
-    context.supabase
-      .from("post_replies")
-      .select("id,post_id,body,published_at,updated_at,deleted_at")
-      .eq("user_id", context.user.id)
-      .eq("status", "published")
-      .not("deleted_at", "is", null)
-      .order("deleted_at", { ascending: false }),
-  ]);
+  const [{ data: postData, error: postError }, { data: replyData, error: replyError }] =
+    await Promise.all([
+      context.supabase
+        .from("posts")
+        .select("id,body,published_at,updated_at,deleted_at")
+        .eq("user_id", context.user.id)
+        .eq("status", "published")
+        .not("deleted_at", "is", null)
+        .order("deleted_at", { ascending: false }),
+      context.supabase
+        .from("post_replies")
+        .select("id,post_id,body,published_at,updated_at,deleted_at")
+        .eq("user_id", context.user.id)
+        .eq("status", "published")
+        .not("deleted_at", "is", null)
+        .order("deleted_at", { ascending: false }),
+    ]);
   if (postError) throw postError;
   if (replyError) throw replyError;
   const deletedPosts = (postData ?? []) as PostRow[];
   const deletedPostIds = new Set(deletedPosts.map((post) => post.id));
   const deletedReplies = (replyData ?? []) as ReplyRow[];
-  const activeParentIds = [...new Set(deletedReplies.map((reply) => reply.post_id).filter((id) => !deletedPostIds.has(id)))];
+  const activeParentIds = [
+    ...new Set(
+      deletedReplies.map((reply) => reply.post_id).filter((id) => !deletedPostIds.has(id)),
+    ),
+  ];
   const { data: parentData, error: parentError } = activeParentIds.length
     ? await context.supabase
         .from("posts")

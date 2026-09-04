@@ -11,7 +11,10 @@ import {
 import type { UploadDescriptor } from "./types";
 
 export class TimelineError extends Error {
-  constructor(message: string, public status = 400) {
+  constructor(
+    message: string,
+    public status = 400,
+  ) {
     super(message);
   }
 }
@@ -35,7 +38,8 @@ function validateDescriptors(
   parentId: string,
   limit: number,
 ) {
-  if (!Array.isArray(value) || value.length > limit) throw new TimelineError(`最多只能上传 ${limit} 张图片。`);
+  if (!Array.isArray(value) || value.length > limit)
+    throw new TimelineError(`最多只能上传 ${limit} 张图片。`);
   const seenIds = new Set<string>();
   const seenOrders = new Set<number>();
   return value.map((raw, index) => {
@@ -118,11 +122,29 @@ export async function cleanupStaleDrafts(context: Context) {
       .lt("created_at", cutoff),
   ]);
   await Promise.all([
-    ...(posts ?? []).map((post) => removeFolder(context.supabase, `${context.user.id}/posts/${post.id}`)),
-    ...(replies ?? []).map((reply) => removeFolder(context.supabase, `${context.user.id}/replies/${reply.id}`)),
+    ...(posts ?? []).map((post) =>
+      removeFolder(context.supabase, `${context.user.id}/posts/${post.id}`),
+    ),
+    ...(replies ?? []).map((reply) =>
+      removeFolder(context.supabase, `${context.user.id}/replies/${reply.id}`),
+    ),
   ]);
-  if (posts?.length) await context.supabase.from("posts").delete().in("id", posts.map((post) => post.id));
-  if (replies?.length) await context.supabase.from("post_replies").delete().in("id", replies.map((reply) => reply.id));
+  if (posts?.length)
+    await context.supabase
+      .from("posts")
+      .delete()
+      .in(
+        "id",
+        posts.map((post) => post.id),
+      );
+  if (replies?.length)
+    await context.supabase
+      .from("post_replies")
+      .delete()
+      .in(
+        "id",
+        replies.map((reply) => reply.id),
+      );
 }
 
 export async function createPostDraft(context: Context) {
@@ -136,10 +158,20 @@ export async function createPostDraft(context: Context) {
   return data.id as string;
 }
 
-export async function publishPost(context: Context, postId: string, payload: Record<string, unknown>) {
+export async function publishPost(
+  context: Context,
+  postId: string,
+  payload: Record<string, unknown>,
+) {
   const body = parseBody(payload.body, POST_BODY_LIMIT);
-  const images = validateDescriptors(payload.images, context.user.id, "posts", postId, POST_IMAGE_LIMIT);
-  if (!body && !images.length) throw new TimelineError("请写点内容或添加图片。" );
+  const images = validateDescriptors(
+    payload.images,
+    context.user.id,
+    "posts",
+    postId,
+    POST_IMAGE_LIMIT,
+  );
+  if (!body && !images.length) throw new TimelineError("请写点内容或添加图片。");
   const { data: draft, error: draftError } = await context.supabase
     .from("posts")
     .select("id")
@@ -174,10 +206,20 @@ export async function publishPost(context: Context, postId: string, payload: Rec
   if (error) throw error;
 }
 
-export async function updatePost(context: Context, postId: string, payload: Record<string, unknown>) {
+export async function updatePost(
+  context: Context,
+  postId: string,
+  payload: Record<string, unknown>,
+) {
   const body = parseBody(payload.body, POST_BODY_LIMIT);
-  const images = validateDescriptors(payload.images, context.user.id, "posts", postId, POST_IMAGE_LIMIT);
-  if (!body && !images.length) throw new TimelineError("请保留文字或至少一张图片。" );
+  const images = validateDescriptors(
+    payload.images,
+    context.user.id,
+    "posts",
+    postId,
+    POST_IMAGE_LIMIT,
+  );
+  if (!body && !images.length) throw new TimelineError("请保留文字或至少一张图片。");
   const { data: post, error: postError } = await context.supabase
     .from("posts")
     .select("id")
@@ -216,7 +258,11 @@ export async function updatePost(context: Context, postId: string, payload: Reco
     );
     if (error) throw error;
   }
-  if (removed.length) await removeObjects(context.supabase, removed.map((image) => image.storage_path));
+  if (removed.length)
+    await removeObjects(
+      context.supabase,
+      removed.map((image) => image.storage_path),
+    );
   const { error } = await context.supabase
     .from("posts")
     .update({ body: body || null })
@@ -246,10 +292,14 @@ export async function createReplyDraft(context: Context, postId: string) {
   return data.id as string;
 }
 
-export async function publishReply(context: Context, replyId: string, payload: Record<string, unknown>) {
+export async function publishReply(
+  context: Context,
+  replyId: string,
+  payload: Record<string, unknown>,
+) {
   const body = parseBody(payload.body, REPLY_BODY_LIMIT);
   const images = validateDescriptors(payload.images, context.user.id, "replies", replyId, 1);
-  if (!body && !images.length) throw new TimelineError("请写点内容或添加图片。" );
+  if (!body && !images.length) throw new TimelineError("请写点内容或添加图片。");
   const { data: reply, error: replyError } = await context.supabase
     .from("post_replies")
     .select("id,post_id")
@@ -282,10 +332,14 @@ export async function publishReply(context: Context, replyId: string, payload: R
   if (error) throw error;
 }
 
-export async function updateReply(context: Context, replyId: string, payload: Record<string, unknown>) {
+export async function updateReply(
+  context: Context,
+  replyId: string,
+  payload: Record<string, unknown>,
+) {
   const body = parseBody(payload.body, REPLY_BODY_LIMIT);
   const images = validateDescriptors(payload.images, context.user.id, "replies", replyId, 1);
-  if (!body && !images.length) throw new TimelineError("请保留文字或图片。" );
+  if (!body && !images.length) throw new TimelineError("请保留文字或图片。");
   const { data: reply, error: replyError } = await context.supabase
     .from("post_replies")
     .select("id")
@@ -303,9 +357,8 @@ export async function updateReply(context: Context, replyId: string, payload: Re
     .eq("reply_id", replyId)
     .maybeSingle();
   if (existingError) throw existingError;
-  const removedStoragePath = existing && (!images[0] || images[0].id !== existing.id)
-    ? existing.storage_path
-    : null;
+  const removedStoragePath =
+    existing && (!images[0] || images[0].id !== existing.id) ? existing.storage_path : null;
   if (removedStoragePath && existing) {
     const { error } = await context.supabase.from("reply_images").delete().eq("id", existing.id);
     if (error) throw error;
@@ -374,7 +427,11 @@ export async function purgePost(context: Context, postId: string) {
     ...(postImages ?? []).map((image) => image.storage_path),
     ...(replyImages ?? []).map((image) => image.storage_path),
   ]);
-  const { error } = await context.supabase.from("posts").delete().eq("id", postId).eq("user_id", context.user.id);
+  const { error } = await context.supabase
+    .from("posts")
+    .delete()
+    .eq("id", postId)
+    .eq("user_id", context.user.id);
   if (error) throw error;
 }
 
@@ -394,6 +451,10 @@ export async function purgeReply(context: Context, replyId: string) {
     .eq("reply_id", replyId)
     .maybeSingle();
   if (image) await removeObjects(context.supabase, [image.storage_path]);
-  const { error } = await context.supabase.from("post_replies").delete().eq("id", replyId).eq("user_id", context.user.id);
+  const { error } = await context.supabase
+    .from("post_replies")
+    .delete()
+    .eq("id", replyId)
+    .eq("user_id", context.user.id);
   if (error) throw error;
 }

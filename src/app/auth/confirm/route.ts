@@ -25,9 +25,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  const response = NextResponse.redirect(
-    new URL("/update-password", request.url),
-  );
+  const response = NextResponse.redirect(new URL("/update-password", request.url));
   response.cookies.set("password-recovery", "active", {
     httpOnly: true,
     sameSite: "lax",

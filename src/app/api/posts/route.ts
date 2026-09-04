@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { apiError, requireApiContext } from "@/lib/timeline/http";
-import { getTimelinePage, normalizeMonth } from "@/lib/timeline/server";
+import { normalizeMonth } from "@/lib/timeline/date";
+import { getTimelinePage } from "@/lib/timeline/server";
 
 export const dynamic = "force-dynamic";
 

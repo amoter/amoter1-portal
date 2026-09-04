@@ -2,7 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRightIcon, ChevronLeftIcon, IconButton } from "@/components/icons";
+import { ArrowRightIcon, ChevronLeftIcon, IconButton } from "@/components/common/icons";
 
 type Message = { tone: "error" | "success"; text: string } | null;
 type Mode = "login" | "reset";
@@ -20,9 +20,7 @@ export function LoginForm({
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<Message>(
-    configured
-      ? initialMessage
-      : { tone: "error", text: "网站尚未完成 Supabase 配置。" },
+    configured ? initialMessage : { tone: "error", text: "网站尚未完成 Supabase 配置。" },
   );
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
@@ -72,17 +70,12 @@ export function LoginForm({
 
       setMessage({
         tone: "success",
-        text:
-          result.message ??
-          "如果该邮箱获准且账户存在，密码重置邮件已经发送。",
+        text: result.message ?? "如果该邮箱获准且账户存在，密码重置邮件已经发送。",
       });
     } catch (error) {
       setMessage({
         tone: "error",
-        text:
-          error instanceof Error
-            ? error.message
-            : "暂时无法发送重置邮件，请稍后重试。",
+        text: error instanceof Error ? error.message : "暂时无法发送重置邮件，请稍后重试。",
       });
     } finally {
       setPending(false);
@@ -104,13 +97,25 @@ export function LoginForm({
             required
           />
         </label>
-        <button className="primary-button login-submit" type="submit" disabled={pending || !configured} aria-label={pending ? "正在发送密码重置邮件" : "发送密码重置邮件"}>
-          <span>{pending ? "发送中…" : "发送重置邮件"}</span><ArrowRightIcon size={17} />
+        <button
+          className="primary-button login-submit"
+          type="submit"
+          disabled={pending || !configured}
+          aria-label={pending ? "正在发送密码重置邮件" : "发送密码重置邮件"}
+        >
+          <span>{pending ? "发送中…" : "发送重置邮件"}</span>
+          <ArrowRightIcon size={17} />
         </button>
-        <IconButton className="text-button" label="返回密码登录" onClick={() => {
+        <IconButton
+          className="text-button"
+          label="返回密码登录"
+          onClick={() => {
             setMode("login");
             setMessage(null);
-          }}><ChevronLeftIcon /></IconButton>
+          }}
+        >
+          <ChevronLeftIcon />
+        </IconButton>
         {message && <p className={`notice ${message.tone}`}>{message.text}</p>}
         <p className="login-hint">重置链接仅发送给获准访问的邮箱。</p>
       </form>
@@ -143,13 +148,26 @@ export function LoginForm({
           required
         />
       </label>
-      <button className="primary-button login-submit" type="submit" disabled={pending || !configured} aria-label={pending ? "正在登录" : "进入私人空间"}>
-        <span>{pending ? "进入中…" : "进入"}</span><ArrowRightIcon size={17} />
+      <button
+        className="primary-button login-submit"
+        type="submit"
+        disabled={pending || !configured}
+        aria-label={pending ? "正在登录" : "进入私人空间"}
+      >
+        <span>{pending ? "进入中…" : "进入"}</span>
+        <ArrowRightIcon size={17} />
       </button>
-      <button className="text-button login-secondary-link" type="button" aria-label="找回密码" onClick={() => {
+      <button
+        className="text-button login-secondary-link"
+        type="button"
+        aria-label="找回密码"
+        onClick={() => {
           setMode("reset");
           setMessage(null);
-        }}>找回密码</button>
+        }}
+      >
+        找回密码
+      </button>
       {message && <p className={`notice ${message.tone}`}>{message.text}</p>}
       <p className="login-hint">仅限获准的邮箱访问。</p>
     </form>

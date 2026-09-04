@@ -11,7 +11,7 @@
 - 主帖和回复使用软删除；回收站不会自动清空，永久删除需要二次确认。
 - `/api/export` 下载含 JSON、清单和全部存储图片的 ZIP 备份，包括回收站内容。
 - 顶部导航使用纯图标操作，并提供明亮/夜间模式切换；首次访问跟随系统，手动选择后保存在当前浏览器。
-- 网站头像、圆形帖子头像和浏览器 Favicon 使用同一张个人插画。
+- 登录页和动态卡片使用带四色环的个人头像；顶部导航和浏览器 Favicon 使用统一的羽毛站点图标。
 - `/transfer` 提供临时原图传输：仅支持 JPEG、PNG、WebP，单张最大 10MB，保留原始格式和元数据，上传后 24 小时过期。
 
 ## 本地运行
@@ -30,13 +30,30 @@
 
 6. 执行 `npm install` 和 `npm run dev`，访问 `http://localhost:3000`。
 
+## 工程与质量检查
+
+- 页面入口负责鉴权、首屏取数和组合；共享布局位于 `components/layout`，通用组件位于 `components/common`，业务按 `timeline`、`transfer` 分区。
+- 设计变量和全局基础样式位于 `src/styles`；共享组件使用 CSS Modules，新功能不再堆入单个全局样式文件。
+- 图标统一通过 Lucide 适配层使用，外部请求参数在 API 边界进行类型和 Zod 校验。
+- 删除、恢复等操作在服务器确认后只更新当前项目；后台刷新不会清空已经加载的旧动态。
+- 完整规范见 [`docs/ENGINEERING.md`](docs/ENGINEERING.md)。
+
+常用命令：
+
+```bash
+npm run format       # 统一格式
+npm run check        # ESLint + TypeScript + 单元/组件测试
+npm run build        # Next.js 生产构建
+npm run test:e2e     # Chrome 桌面与移动尺寸烟雾测试
+```
+
 ## 上线检查
 
 - 在 Vercel 的 Production、Preview 和 Development 环境保留 Supabase 连接变量及 `PRIVATE_EMAIL`。
 - 先应用添加式 SQL migration，再部署依赖新表的应用版本。
 - 验证发帖、图片、回复、月份切换、软删除、恢复、永久删除和 ZIP 导出。
 - 验证 `/transfer` 的原图上传、跨设备下载、手动删除和 24 小时过期清理。
-- 执行 `npm run lint` 与 `npm run build`。
+- 执行 `npm run check` 与 `npm run build`。
 - 上线重要内容前下载 ZIP 并确认 `posts.json` 与图片可正常打开。
 
 ## 安全说明

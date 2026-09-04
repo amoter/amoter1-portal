@@ -1,0 +1,86 @@
+@media (max-width: 640px) {
+  .shell {
+    padding: 16px;
+  }
+  .setup-card,
+  .login-card {
+    padding: 28px;
+  }
+  .theme-toggle {
+    width: 34px;
+    min-height: 34px;
+  }
+  .timeline-column {
+    width: min(100% - 20px, 720px);
+  }
+  .page-title h1 {
+    font-size: 2.35rem;
+  }
+  .composer-textarea {
+    min-height: 112px;
+    padding: 18px 16px 10px;
+  }
+  .composer-footer {
+    align-items: flex-end;
+    padding: 11px 12px;
+  }
+  .composer-tools {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .composer-previews {
+    grid-template-columns: repeat(2, 1fr);
+    padding-inline: 12px;
+  }
+  .month-toolbar {
+    align-items: center;
+  }
+  .month-toolbar h2 {
+    font-size: 1.2rem;
+  }
+  .post-card {
+    border-radius: 16px;
+    padding: 17px;
+  }
+  .recent-replies {
+    margin: 16px -17px -17px;
+    padding: 12px 17px;
+  }
+  .image-tile {
+    min-height: 145px;
+  }
+  .image-grid-1 .image-tile {
+    min-height: 220px;
+  }
+  .view-all-replies {
+    margin-left: 35px;
+  }
+  .trash-card {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .transfer-dropzone {
+    padding: 30px 18px;
+  }
+  .transfer-item {
+    align-items: flex-start;
+  }
+  .transfer-meta {
+    padding-top: 3px;
+  }
+  .lightbox {
+    padding: 18px;
+  }
+  .lightbox-arrow {
+    width: 40px;
+    height: 40px;
+  }
+  .lightbox-arrow.left {
+    left: 8px;
+  }
+  .lightbox-arrow.right {
+    right: 8px;
+  }
+}

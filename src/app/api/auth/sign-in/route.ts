@@ -6,18 +6,14 @@ const INVALID_CREDENTIALS = "邮箱或密码不正确。";
 
 export async function POST(request: Request) {
   if (!isPortalConfigured()) {
-    return NextResponse.json(
-      { message: "网站尚未完成认证配置。" },
-      { status: 503 },
-    );
+    return NextResponse.json({ message: "网站尚未完成认证配置。" }, { status: 503 });
   }
 
   const body = (await request.json().catch(() => null)) as {
     email?: unknown;
     password?: unknown;
   } | null;
-  const email =
-    typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+  const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body?.password === "string" ? body.password : "";
 
   if (!email || !password || email !== getAllowedEmail()) {

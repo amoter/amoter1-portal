@@ -5,10 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
   if (!isPortalConfigured()) {
-    return NextResponse.json(
-      { message: "网站尚未完成认证配置。" },
-      { status: 503 },
-    );
+    return NextResponse.json({ message: "网站尚未完成认证配置。" }, { status: 503 });
   }
 
   const cookieStore = await cookies();
@@ -34,23 +31,15 @@ export async function POST(request: Request) {
     password?: unknown;
     confirmation?: unknown;
   } | null;
-  const password =
-    typeof body?.password === "string" ? body.password : "";
-  const confirmation =
-    typeof body?.confirmation === "string" ? body.confirmation : "";
+  const password = typeof body?.password === "string" ? body.password : "";
+  const confirmation = typeof body?.confirmation === "string" ? body.confirmation : "";
 
   if (password.length < 10) {
-    return NextResponse.json(
-      { message: "新密码至少需要 10 位。" },
-      { status: 400 },
-    );
+    return NextResponse.json({ message: "新密码至少需要 10 位。" }, { status: 400 });
   }
 
   if (password !== confirmation) {
-    return NextResponse.json(
-      { message: "两次输入的密码不一致。" },
-      { status: 400 },
-    );
+    return NextResponse.json({ message: "两次输入的密码不一致。" }, { status: 400 });
   }
 
   const { error } = await supabase.auth.updateUser({ password });
