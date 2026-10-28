@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+:root {
+  --bg-paper: #f5f3ef;
+  --fg-ink: #26231f;
+  --fg-muted: rgba(38, 35, 31, 0.5);
+  --line-subtle: rgba(38, 35, 31, 0.14);
+}
+
+body {
+  background: var(--bg-paper);
+  color: var(--fg-ink);
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+}
+
+.font-serif-cn {
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+}
+
+.entry .arrow {
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.entry:hover .arrow,
+.entry:focus-visible .arrow {
+  transform: translateX(6px);
+  opacity: 1;
+}
+
+.entry:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.fade-in {
+  animation: fade-up 0.85s ease both;
+}
+.fade-in.d1 {
+  animation-delay: 0.06s;
+}
+.fade-in.d2 {
+  animation-delay: 0.16s;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in {
+    animation: none;
+  }
+  .entry .arrow {
+    transition: none;
+  }
+}
