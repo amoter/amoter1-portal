@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { getPosts } from "@/lib/timeline/store";
 import { TimelineView } from "@/components/timeline-view";
 import type { Metadata } from "next";
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
 };
 
 async function TimelineContent() {
+  await connection();
   const initialPosts = await getPosts();
   return <TimelineView initialPosts={initialPosts} />;
 }
