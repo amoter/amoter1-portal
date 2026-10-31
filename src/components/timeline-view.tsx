@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { SnowCanvas } from "@/components/snow-canvas";
+import { Wordmark } from "@/components/wordmark";
 import { Post, Reply } from "@/lib/timeline/types";
 
 // 格式化时间为：2026.10.28 22:40
@@ -143,9 +144,7 @@ export function TimelineView({ initialPosts }: { initialPosts: Post[] }) {
       <div className="relative z-10 min-h-dvh flex flex-col justify-between px-6 py-8 sm:px-16 sm:py-12 max-w-[720px] mx-auto w-full">
         {/* 顶部标题区（沿用主页极简规范） */}
         <header className="fade-in flex items-center justify-between text-xs tracking-[0.3em] text-(--fg-muted)">
-          <Link href="/" className="hover:text-(--fg-ink) transition-colors">
-            AMOTER1.COM
-          </Link>
+          <Wordmark />
           <span className="font-serif-cn tracking-widest text-[13px]">动态</span>
         </header>
 
