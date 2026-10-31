@@ -34,7 +34,7 @@ scp -o StrictHostKeyChecking=no standalone.tar.gz root@8.219.135.20:/var/www/amo
 
 # 5. 解压并平滑重启服务
 Write-Host "`n>>> [5/5] 远程解压并重启 amoter1-web.service..." -ForegroundColor Yellow
-$remoteCmd = 'cd /var/www/amoter1-web && tar -xzf standalone.tar.gz && rm -f standalone.tar.gz && systemctl restart amoter1-web && systemctl is-active amoter1-web'
+$remoteCmd = 'cd /var/www/amoter1-web && rm -rf .next && tar -xzf standalone.tar.gz && rm -f standalone.tar.gz && systemctl restart amoter1-web && systemctl is-active amoter1-web'
 ssh -o StrictHostKeyChecking=no root@8.219.135.20 $remoteCmd
 
 Write-Host "`n==========================================" -ForegroundColor Green
