@@ -68,6 +68,11 @@ jobs:
 
           node generate.js
 
+          # Ensure minSdk is 24 in build.gradle
+          sed -i 's/minSdkVersion 21/minSdkVersion 24/g' android_build/app/build.gradle
+          sed -i 's/minSdk 21/minSdk 24/g' android_build/app/build.gradle || true
+          cat android_build/app/build.gradle | grep -i 'minSdk'
+
       - name: Build Release APK
         run: |
           cd android_build

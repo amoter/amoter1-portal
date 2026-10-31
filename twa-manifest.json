@@ -1,5 +1,6 @@
 {
   "packageId": "com.amoter1.twa",
+  "minSdkVersion": 24,
   "appVersionName": "1.0.0",
   "appVersionCode": 1,
   "applicationId": "com.amoter1.twa",
