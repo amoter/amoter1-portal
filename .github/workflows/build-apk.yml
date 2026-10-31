@@ -79,11 +79,30 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease
 
-      - name: Collect Release APK
+      - name: Sign & Align APK
         run: |
           mkdir -p output
-          find android_build/app/build/outputs/apk/release/ -name "*.apk" -exec cp {} output/amoter.apk \;
-          ls -la output/
+          BUILD_TOOLS_DIR=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
+          echo "Using build-tools: $BUILD_TOOLS_DIR"
+          UNSIGNED_APK=$(find android_build/app/build/outputs/apk/ -name "*.apk" | head -n 1)
+          echo "Unsigned APK: $UNSIGNED_APK"
+
+          # Align
+          $BUILD_TOOLS_DIR/zipalign -f -p 4 "$UNSIGNED_APK" /tmp/aligned.apk
+
+          # Sign with v1, v2 and v3 signatures
+          $BUILD_TOOLS_DIR/apksigner sign --ks /tmp/release.keystore \
+            --ks-pass pass:amoter123 \
+            --ks-key-alias amoter \
+            --key-pass pass:amoter123 \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out output/amoter.apk /tmp/aligned.apk
+
+          # Verify signature
+          $BUILD_TOOLS_DIR/apksigner verify --verbose output/amoter.apk
+          ls -lh output/
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
