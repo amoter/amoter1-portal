@@ -10,7 +10,7 @@
 **已确定的大方向：**
 - **整体结构**：公开主页 + 若干入口；“动态”是其中一个私人入口（需要登录，稍后再做），其他入口按兴趣陆续加。
 - **技术栈**：Next.js + TypeScript + Supabase（直接复用旧数据的 Supabase 项目）。
-- **主页方向**：简约、有高级感，背景采用「雪泥鸿爪」互动效果（细雪 + 鼠标/手指划过留爪印，文字区域避让不遮挡），但**主页的具体内容、布局和有哪些入口还没定**。参考样稿见 `design/homepage-samples.html`。
+- **主页方向**：简约、有高级感，背景采用「雪泥鸿爪」互动效果（细雪 + 鼠标/手指划过留爪印，文字区域避让不遮挡），但**主页的具体内容、布局和有哪些入口还没定**。logo 已定：涟漪标（墨点落水）+「amoter」字标，见 `web/src/components/wordmark.tsx` 与 `web/src/app/icon.svg`。
 
 **大阶段进度：**
 - [x] **0. 起步**：在 `web/` 新建 Next.js 项目，本机跑起来
@@ -33,7 +33,6 @@ amoter1/                  ← 工作区根目录
 ├─ AGENTS.md              ← 本文件（agent 必读，唯一事实来源）
 ├─ CLAUDE.md              ← 引用 AGENTS.md
 ├─ README.md              ← 工作区简要说明
-├─ design/                ← 设计样稿（独立 HTML，浏览器直接打开）
 ├─ notes/
 │  ├─ data.md             ← 旧数据（Supabase 表与存储桶）结构说明
 │  └─ old-project-map.md  ← 旧项目代码结构说明（仅供参考）
