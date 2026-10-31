@@ -1,0 +1,92 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Generate Keystore & TWA Project
+        run: |
+          mkdir -p android_build
+          keytool -genkeypair -dname "cn=Amoter, ou=Amoter, o=Amoter, c=CN" \
+            -alias amoter -keypass amoter123 -keystore /tmp/release.keystore \
+            -storepass amoter123 -validity 20000 -keyalg RSA -keysize 2048
+
+          npm install @bubblewrap/core
+          cat << 'EOF' > generate.js
+          const core = require('@bubblewrap/core');
+          const fs = require('fs');
+
+          async function run() {
+            const manifestData = JSON.parse(fs.readFileSync('twa-manifest.json', 'utf8'));
+            manifestData.signingKey = {
+              path: '/tmp/release.keystore',
+              alias: 'amoter'
+            };
+            const twa = new core.TwaManifest(manifestData);
+            const generator = new core.TwaGenerator();
+            await generator.createTwaProject('android_build', twa);
+            console.log('TWA project generated successfully.');
+          }
+
+          run().catch(err => {
+            console.error(err);
+            process.exit(1);
+          });
+          EOF
+
+          node generate.js
+
+      - name: Build Release APK
+        run: |
+          cd android_build
+          export ANDROID_HOME=$ANDROID_SDK_ROOT
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Collect Release APK
+        run: |
+          mkdir -p output
+          find android_build/app/build/outputs/apk/release/ -name "*.apk" -exec cp {} output/amoter.apk \;
+          ls -la output/
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: amoter-apk
+          path: output/amoter.apk
+
+      - name: Create or Update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: "amoter 最新安装包"
+          body: "适用于 iQOO Neo 8 全面屏沉浸式安装包（无黑边）。"
+          files: output/amoter.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

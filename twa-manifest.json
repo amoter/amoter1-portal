@@ -1,0 +1,51 @@
+{
+  "packageId": "com.amoter1.twa",
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "applicationId": "com.amoter1.twa",
+  "host": "amoter1.com",
+  "name": "amoter",
+  "launcherName": "amoter",
+  "themeColor": "#F5F3EF",
+  "navigationColor": "#F5F3EF",
+  "navigationColorDark": "#F5F3EF",
+  "navigationDividerColor": "#00000000",
+  "navigationDividerColorDark": "#00000000",
+  "backgroundColor": "#F5F3EF",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://amoter1.com/icon-512.png",
+  "maskableIconUrl": "https://amoter1.com/icon-512.png",
+  "monochromeIconUrl": "https://amoter1.com/icon-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "/tmp/amoter_build/release.keystore",
+    "alias": "amoter"
+  },
+  "appVersion": "1.0.0",
+  "fullScopeUrl": "https://amoter1.com/",
+  "shareTarget": {
+    "action": ""
+  },
+  "shortcuts": [],
+  "generatorApp": "bubblewrap",
+  "webManifestUrl": "https://amoter1.com/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {
+    "locationDelegation": {
+      "enabled": false
+    },
+    "playBilling": {
+      "enabled": false
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": false,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "display": "standalone",
+  "orientation": "portrait",
+  "fingerprints": []
+}
