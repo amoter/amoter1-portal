@@ -11,6 +11,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
     steps:
       - name: Checkout code
@@ -22,13 +25,16 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+
+      - name: Verify Android SDK
+        run: |
+          echo "Android SDK path: $ANDROID_HOME"
+          ls -la $ANDROID_HOME/platforms
+          ls -la $ANDROID_HOME/build-tools
 
       - name: Generate Keystore & TWA Project
         run: |
@@ -65,7 +71,6 @@ jobs:
       - name: Build Release APK
         run: |
           cd android_build
-          export ANDROID_HOME=$ANDROID_SDK_ROOT
           chmod +x gradlew
           ./gradlew assembleRelease
 
