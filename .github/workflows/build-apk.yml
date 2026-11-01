@@ -25,57 +25,16 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Verify Android SDK
+      - name: Generate Keystore
         run: |
-          echo "Android SDK path: $ANDROID_HOME"
-          ls -la $ANDROID_HOME/platforms
-          ls -la $ANDROID_HOME/build-tools
-
-      - name: Generate Keystore & TWA Project
-        run: |
-          mkdir -p android_build
           keytool -genkeypair -dname "cn=Amoter, ou=Amoter, o=Amoter, c=CN" \
             -alias amoter -keypass amoter123 -keystore /tmp/release.keystore \
             -storepass amoter123 -validity 20000 -keyalg RSA -keysize 2048
 
-          npm install @bubblewrap/core
-          cat << 'EOF' > generate.js
-          const core = require('@bubblewrap/core');
-          const fs = require('fs');
-
-          async function run() {
-            const manifestData = JSON.parse(fs.readFileSync('twa-manifest.json', 'utf8'));
-            manifestData.signingKey = {
-              path: '/tmp/release.keystore',
-              alias: 'amoter'
-            };
-            const twa = new core.TwaManifest(manifestData);
-            const generator = new core.TwaGenerator();
-            await generator.createTwaProject('android_build', twa);
-            console.log('TWA project generated successfully.');
-          }
-
-          run().catch(err => {
-            console.error(err);
-            process.exit(1);
-          });
-          EOF
-
-          node generate.js
-
-          # Ensure minSdk is 24 in build.gradle
-          sed -i 's/minSdkVersion 21/minSdkVersion 24/g' android_build/app/build.gradle
-          sed -i 's/minSdk 21/minSdk 24/g' android_build/app/build.gradle || true
-          cat android_build/app/build.gradle | grep -i 'minSdk'
-
-      - name: Build Release APK
+      - name: Build Android App with Gradle
         run: |
-          cd android_build
+          cd android
+          gradle wrapper --gradle-version 8.5
           chmod +x gradlew
           ./gradlew assembleRelease
 
@@ -84,7 +43,7 @@ jobs:
           mkdir -p output
           BUILD_TOOLS_DIR=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
           echo "Using build-tools: $BUILD_TOOLS_DIR"
-          UNSIGNED_APK=$(find android_build/app/build/outputs/apk/ -name "*.apk" | head -n 1)
+          UNSIGNED_APK=$(find android/app/build/outputs/apk/ -name "*.apk" | head -n 1)
           echo "Unsigned APK: $UNSIGNED_APK"
 
           # Align
@@ -115,7 +74,7 @@ jobs:
         with:
           tag_name: latest-apk
           name: "amoter 最新安装包"
-          body: "适用于 iQOO Neo 8 全面屏沉浸式安装包（无黑边）。"
+          body: "适用于 iQOO Neo 8 Pro 全面屏沉浸式原生安装包（独立 WebView 内核，无黑边，免 Chrome 依赖）。"
           files: output/amoter.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
