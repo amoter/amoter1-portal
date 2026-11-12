@@ -27,18 +27,6 @@ export function TimelineView({ initialPosts }: { initialPosts: Post[] }) {
   const [newContent, setNewContent] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // 客户端挂载时主动拉取一次最新动态，防止静态构建缓存或网络降级残留
-  useEffect(() => {
-    fetch("/api/timeline/posts")
-      .then((r) => r.json())
-      .then((data) => {
-        if (Array.isArray(data) && data.length > 0) {
-          setPosts(data);
-        }
-      })
-      .catch((err) => console.error("加载动态数据失败:", err));
-  }, []);
-
   // 防误触二次删除状态：存储当前处于预备删除的 post ID
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const deleteTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -300,8 +288,8 @@ export function TimelineView({ initialPosts }: { initialPosts: Post[] }) {
       {/* 底部统一页脚 */}
       <footer className="fade-in text-xs text-(--fg-muted) pt-12">
         <div className="flex justify-between items-center border-t border-(--line-subtle) pt-6">
-          <span>© 2026</span>
-          <Link href="/" className="hover:text-(--fg-ink) transition-colors font-serif-cn">
+          <span className="font-serif-cn tracking-[0.2em]">雪泥鸿爪</span>
+          <Link href="/" className="hover:text-(--fg-ink) transition-colors font-serif-cn tracking-[0.2em]">
             回望主页
           </Link>
         </div>

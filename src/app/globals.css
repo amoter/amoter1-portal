@@ -2,14 +2,24 @@
 
 :root {
   --bg-paper: #f5f3ef;
+  --bg-card: rgba(245, 243, 239, 0.76);
   --fg-ink: #26231f;
   --fg-muted: rgba(38, 35, 31, 0.5);
   --line-subtle: rgba(38, 35, 31, 0.14);
 }
 
+html[data-theme="night"] {
+  --bg-paper: #18191d;
+  --bg-card: rgba(28, 30, 36, 0.8);
+  --fg-ink: #e8e4dc;
+  --fg-muted: rgba(232, 228, 220, 0.52);
+  --line-subtle: rgba(232, 228, 220, 0.14);
+}
+
 body {
   background: var(--bg-paper);
   color: var(--fg-ink);
+  transition: background-color 0.45s ease, color 0.35s ease;
   font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);

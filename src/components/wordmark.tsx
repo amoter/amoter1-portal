@@ -1,34 +1,46 @@
 import Link from "next/link";
 
-/** 涟漪标：墨点落入水面，一圈圈散开 */
+/** 网站标志：朱红几何 a（C2 方案） */
 export function RippleMark({ className = "" }: { className?: string }) {
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 110 96"
+      viewBox="0 0 96 96"
       fill="none"
-      stroke="currentColor"
       className={className}
     >
-      <circle cx="55" cy="34" r="8" fill="currentColor" stroke="none" />
-      <ellipse cx="55" cy="62" rx="12" ry="4" strokeWidth="2.4" />
-      <ellipse cx="55" cy="62" rx="24" ry="8" strokeOpacity=".5" strokeWidth="2" />
-      <ellipse cx="55" cy="62" rx="38" ry="12" strokeOpacity=".25" strokeWidth="1.6" />
+      <circle
+        cx="43"
+        cy="52"
+        r="17"
+        fill="none"
+        stroke="#a8382b"
+        strokeWidth="9"
+      />
+      <rect
+        x="56.5"
+        y="29"
+        width="9"
+        height="40"
+        rx="4.5"
+        fill="#a8382b"
+      />
+      <circle cx="43" cy="52" r="5" fill="#a8382b" />
     </svg>
   );
 }
 
 /**
- * logo：涟漪标 + 衬线体「amoter」字标（带一条发丝线）
+ * logo：网站标志 + 衬线体「amoter」字标（带一条发丝线）
  */
 export function Wordmark({ href = "/" }: { href?: string }) {
   return (
     <Link
       href={href}
       aria-label="amoter1 主页"
-      className="text-safe-zone group inline-flex items-center gap-3 text-(--fg-ink) opacity-90 transition-opacity hover:opacity-100"
+      className="text-safe-zone group inline-flex items-center gap-2.5 text-(--fg-ink) opacity-90 transition-opacity hover:opacity-100"
     >
-      <RippleMark className="h-7 w-8 shrink-0" />
+      <RippleMark className="h-7 w-7 shrink-0" />
       <span className="inline-flex flex-col items-start">
         <span className="font-serif-cn text-[20px] leading-none tracking-[0.3em]">
           amoter

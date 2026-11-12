@@ -1,3 +1,4 @@
+import { cacheLife, cacheTag } from "next/cache";
 import { Post, Reply } from "./types";
 
 /**
@@ -50,9 +51,13 @@ async function getSupabase() {
 }
 
 /**
- * 获取所有帖子及单层回复（按时间倒序）
+ * 获取所有帖子及单层回复（按时间倒序，并行查询 + 服务端缓存）
  */
 export async function getPosts(): Promise<Post[]> {
+  "use cache";
+  cacheTag("timeline-posts");
+  cacheLife("hours");
+
   const supabase = await getSupabase();
   if (!supabase) {
     return [...memoryPosts].sort(
@@ -61,40 +66,37 @@ export async function getPosts(): Promise<Post[]> {
   }
 
   try {
-    // 连旧库：status='published' 且 deleted_at is null
-    const { data: postsData, error: postsError } = await supabase
-      .from("posts")
-      .select("id, body, published_at, created_at")
-      .is("deleted_at", null)
-      .eq("status", "published")
-      .order("published_at", { ascending: false });
+    // 连旧库：并行查询帖子与回复，减少一次串行往返
+    const [postsRes, repliesRes] = await Promise.all([
+      supabase
+        .from("posts")
+        .select("id, body, published_at, created_at")
+        .is("deleted_at", null)
+        .eq("status", "published")
+        .order("published_at", { ascending: false }),
+      supabase
+        .from("post_replies")
+        .select("id, post_id, body, published_at, created_at")
+        .is("deleted_at", null)
+        .order("created_at", { ascending: true }),
+    ]);
 
+    const { data: postsData, error: postsError } = postsRes;
     if (postsError || !postsData) {
       console.warn("读取 Supabase 帖子失败或受 RLS 限制，切换为后备演示数据:", postsError?.message);
       return memoryPosts;
     }
 
-    const postIds = postsData.map((p) => p.id);
     const repliesMap: Record<string, Reply[]> = {};
-
-    if (postIds.length > 0) {
-      const { data: repliesData } = await supabase
-        .from("post_replies")
-        .select("id, post_id, body, published_at, created_at")
-        .in("post_id", postIds)
-        .is("deleted_at", null)
-        .order("created_at", { ascending: true });
-
-      if (repliesData) {
-        for (const r of repliesData) {
-          if (!repliesMap[r.post_id]) repliesMap[r.post_id] = [];
-          repliesMap[r.post_id].push({
-            id: r.id,
-            postId: r.post_id,
-            content: r.body,
-            createdAt: r.published_at || r.created_at,
-          });
-        }
+    if (repliesRes.data) {
+      for (const r of repliesRes.data) {
+        if (!repliesMap[r.post_id]) repliesMap[r.post_id] = [];
+        repliesMap[r.post_id].push({
+          id: r.id,
+          postId: r.post_id,
+          content: r.body,
+          createdAt: r.published_at || r.created_at,
+        });
       }
     }
 

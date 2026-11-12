@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { connection } from "next/server";
+import { SnowCanvas } from "@/components/snow-canvas";
 import { getPosts } from "@/lib/timeline/store";
 import { TimelineView } from "@/components/timeline-view";
 import type { Metadata } from "next";
@@ -10,14 +10,19 @@ export const metadata: Metadata = {
 };
 
 async function TimelineContent() {
-  await connection();
   const initialPosts = await getPosts();
   return <TimelineView initialPosts={initialPosts} />;
 }
 
 export default function TimelinePage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#f5f3ef]" />}>
+    <Suspense
+      fallback={
+        <div className="relative min-h-dvh bg-(--bg-paper)">
+          <SnowCanvas />
+        </div>
+      }
+    >
       <TimelineContent />
     </Suspense>
   );

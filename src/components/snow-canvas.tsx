@@ -62,14 +62,18 @@ export function SnowCanvas() {
     let H = 0;
     let prints: Print[] = [];
     let clickBirds: Bird[] = [];
-    let lx: number | null = null;
-    let ly: number | null = null;
-    let acc = 0;
-    let side = 1;
     let lastPointerAt = 0;
     let idleBird: Bird | null = null;
     let nextIdleBirdAt = performance.now() + 1800;
     let rafId = 0;
+    const nightFlakes = Array.from({ length: 42 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.9 + Math.random() * 1.4,
+      vy: 0.00018 + Math.random() * 0.00028,
+      vx: (Math.random() - 0.5) * 0.00008,
+      a: 0.16 + Math.random() * 0.32,
+    }));
 
     function addPrint(px: number, py: number, a: number, now: number, scale = 1) {
       if (inSafeZone(px, py, 24)) return false;
@@ -107,37 +111,6 @@ export function SnowCanvas() {
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    function onPointerMove(e: PointerEvent) {
-      const x = e.clientX;
-      const y = e.clientY;
-      const now = performance.now();
-      lastPointerAt = now;
-      if (lx === null || ly === null) {
-        lx = x;
-        ly = y;
-        return;
-      }
-      const dx = x - lx;
-      const dy = y - ly;
-      const d = Math.hypot(dx, dy);
-      acc += d;
-      if (acc > 34 && d > 0) {
-        const a = Math.atan2(dy, dx);
-        side *= -1;
-        const px = x + Math.cos(a + Math.PI / 2) * 7 * side;
-        const py = y + Math.sin(a + Math.PI / 2) * 7 * side;
-        addPrint(px, py, a, now);
-        acc = 0;
-      }
-      lx = x;
-      ly = y;
-    }
-
-    function onPointerLeave() {
-      lx = null;
-      ly = null;
     }
 
     function onPointerDown(e: PointerEvent) {
@@ -216,17 +189,36 @@ export function SnowCanvas() {
     function frame() {
       if (!ctx) return;
 
-      // 纯净留白宣纸底色（无杂点）
-      ctx.fillStyle = "#f5f3ef";
+      const isNight = document.documentElement.dataset.theme === "night";
+
+      // 日间宣纸暖白 / 夜间寒夜玄青
+      ctx.fillStyle = isNight ? "#18191d" : "#f5f3ef";
       ctx.fillRect(0, 0, W, H);
 
       const now = performance.now();
       stepBirds(now);
 
+      if (isNight && !reduced) {
+        for (const f of nightFlakes) {
+          f.y += f.vy * 16;
+          f.x += f.vx * 16 + Math.sin(now * 0.0006 + f.y * 8) * 0.00006;
+          if (f.y > 1.02) {
+            f.y = -0.02;
+            f.x = Math.random();
+          }
+          if (f.x < 0) f.x += 1;
+          if (f.x > 1) f.x -= 1;
+          ctx.beginPath();
+          ctx.arc(f.x * W, f.y * H, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(232,228,220,${f.a})`;
+          ctx.fill();
+        }
+      }
+
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
-      // 极简水墨褐爪印
+      // 日间水墨褐爪印 / 夜间银霜爪印
       prints = prints.filter((p) => now - p.born < 3200);
       for (const p of prints) {
         const life = 1 - (now - p.born) / 3200;
@@ -235,7 +227,9 @@ export function SnowCanvas() {
         ctx.translate(p.x, p.y);
         ctx.rotate(p.a);
         if (s !== 1) ctx.scale(s, s);
-        ctx.strokeStyle = `rgba(110,98,86,${0.36 * life * s})`;
+        ctx.strokeStyle = isNight
+          ? `rgba(232,228,220,${0.28 * life * s})`
+          : `rgba(110,98,86,${0.36 * life * s})`;
         ctx.lineWidth = 1.5;
         strokeClawPaths(ctx);
         ctx.restore();
@@ -246,16 +240,12 @@ export function SnowCanvas() {
 
     resize();
     window.addEventListener("resize", resize);
-    window.addEventListener("pointermove", onPointerMove);
-    window.addEventListener("pointerleave", onPointerLeave);
     window.addEventListener("pointerdown", onPointerDown);
     rafId = requestAnimationFrame(frame);
 
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("pointerdown", onPointerDown);
     };
   }, []);

@@ -55,3 +55,13 @@ amoter1/                  ← 工作区根目录
 
 - **不写流水账日志，不频繁改文档。** 当前状态直接看代码和 Git 状态，不需要每次对话都更新文档。
 - **只有整体方向变化、或完成了上面的大阶段时**，才更新本文件第 1 节。具体实现细节由 agent 自己看代码和自主决定。
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

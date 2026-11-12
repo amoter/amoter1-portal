@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { SiteProviders } from "@/components/site-providers";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -23,9 +24,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="zh-CN" className="h-full antialiased bg-[#f5f3ef]">
-      <body className="min-h-full flex flex-col bg-[#f5f3ef] text-[#26231f]">
-        {children}
+    <html lang="zh-CN" className="h-full antialiased">
+      <body className="min-h-full flex flex-col bg-(--bg-paper) text-(--fg-ink)">
+        <SiteProviders>{children}</SiteProviders>
       </body>
     </html>
   );

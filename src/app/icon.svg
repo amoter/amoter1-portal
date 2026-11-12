@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
-  <rect x="2" y="2" width="92" height="92" rx="16" fill="#f5f3ef"/>
-  <circle cx="48" cy="30" r="12" fill="#26231f"/>
-  <ellipse cx="48" cy="64" rx="16" ry="6" fill="none" stroke="#26231f" stroke-width="6"/>
-  <ellipse cx="48" cy="64" rx="38" ry="14" fill="none" stroke="#26231f" stroke-opacity=".4" stroke-width="4.5"/>
+  <rect width="96" height="96" rx="20" fill="#f5f3ef"/>
+  <circle cx="43" cy="52" r="17" fill="none" stroke="#a8382b" stroke-width="9"/>
+  <rect x="56.5" y="29" width="9" height="40" rx="4.5" fill="#a8382b"/>
+  <circle cx="43" cy="52" r="5" fill="#a8382b"/>
 </svg>
