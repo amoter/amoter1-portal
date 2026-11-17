@@ -42,10 +42,10 @@ export default function HomePage() {
         <div className="my-auto grid grid-cols-1 items-center gap-12 py-10 lg:grid-cols-12 lg:gap-16">
           {/* 左栏：以诗为题 + 双入口目录 */}
           <div className="lg:col-span-7">
-            <h1 className="text-safe-zone fade-in d1 inline-flex flex-col font-serif-cn text-3xl font-normal tracking-[0.2em] text-(--fg-ink) sm:text-[40px] sm:leading-[1.55]">
-              <span>人生到处知何似</span>
-              <span className="mt-2 flex items-center pl-[1.8em] sm:mt-3">
-                <span>应似飞鸿踏雪泥</span>
+            <h1 className="text-safe-zone fade-in d1 inline-flex flex-col font-serif-cn text-[24px] leading-[1.6] font-normal tracking-[0.14em] text-(--fg-ink) sm:text-[40px] sm:leading-[1.55] sm:tracking-[0.2em]">
+              <span className="whitespace-nowrap">人生到处知何似</span>
+              <span className="mt-2 flex items-center pl-[1.2em] sm:mt-3 sm:pl-[1.8em]">
+                <span className="whitespace-nowrap">应似飞鸿踏雪泥</span>
               </span>
             </h1>
 

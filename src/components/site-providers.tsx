@@ -120,18 +120,37 @@ export function SiteProviders({ children }: { children: ReactNode }) {
   const audioCtxRef = useRef<AudioContext | null>(null);
   const ambientNodesRef = useRef<Partial<Record<AmbientKey, AmbientNodes>>>({});
 
-  // 初始化主题
-  useEffect(() => {
+  const syncNativeTheme = useCallback((mode: ThemeMode) => {
     try {
-      const saved = localStorage.getItem("amoter_theme");
-      if (saved === "night") {
-        setTheme("night");
-        document.documentElement.dataset.theme = "night";
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) {
+        meta.setAttribute("content", mode === "night" ? "#18191d" : "#f5f3ef");
       }
+      const bridge = (
+        window as Window & {
+          AmoterBridge?: { setTheme?: (theme: string) => void };
+        }
+      ).AmoterBridge;
+      bridge?.setTheme?.(mode);
     } catch {
       // ignore
     }
   }, []);
+
+  // 初始化主题
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("amoter_theme");
+      const initial: ThemeMode = saved === "night" ? "night" : "day";
+      if (initial === "night") {
+        setTheme("night");
+        document.documentElement.dataset.theme = "night";
+      }
+      syncNativeTheme(initial);
+    } catch {
+      // ignore
+    }
+  }, [syncNativeTheme]);
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => {
@@ -146,9 +165,10 @@ export function SiteProviders({ children }: { children: ReactNode }) {
       } catch {
         // ignore
       }
+      syncNativeTheme(next);
       return next;
     });
-  }, []);
+  }, [syncNativeTheme]);
 
   // 初始化持久化 <audio>
   useEffect(() => {
