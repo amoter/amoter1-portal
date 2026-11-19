@@ -114,6 +114,15 @@ export function SnowCanvas() {
     }
 
     function onPointerDown(e: PointerEvent) {
+      const target = e.target as Element | null;
+      if (
+        target?.closest(
+          "a, button, input, textarea, select, label, [role='button'], .text-safe-zone, #text-safe-zone"
+        )
+      ) {
+        return;
+      }
+
       const x = e.clientX;
       const y = e.clientY;
       const now = performance.now();
