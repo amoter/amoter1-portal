@@ -22,7 +22,13 @@ function formatDate(dateStr: string) {
   }
 }
 
-export function TimelineView({ initialPosts }: { initialPosts: Post[] }) {
+export function TimelineView({
+  initialPosts,
+  onReseal,
+}: {
+  initialPosts: Post[];
+  onReseal?: () => void;
+}) {
   const [posts, setPosts] = useState<Post[]>(initialPosts);
   const [newContent, setNewContent] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -133,7 +139,19 @@ export function TimelineView({ initialPosts }: { initialPosts: Post[] }) {
         {/* 顶部标题区（沿用主页极简规范） */}
         <header className="fade-in flex items-center justify-between text-xs tracking-[0.3em] text-(--fg-muted)">
           <Wordmark />
-          <span className="font-serif-cn tracking-widest text-[13px]">动态</span>
+          <div className="flex items-center gap-3.5">
+            {onReseal && (
+              <button
+                type="button"
+                onClick={onReseal}
+                className="font-serif-cn text-[12px] tracking-[0.2em] text-(--fg-muted) transition-colors hover:text-[#a8382b] cursor-pointer"
+                title="重新封印动态"
+              >
+                缄封
+              </button>
+            )}
+            <span className="font-serif-cn tracking-widest text-[13px]">动态</span>
+          </div>
         </header>
 
         {/* 主体区域 */}

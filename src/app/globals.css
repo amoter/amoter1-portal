@@ -72,3 +72,504 @@ body {
     transition: none;
   }
 }
+
+/* ==================== 动态「封」门扉动效（A 凝墨化散 / B 纸扉随缝 / C 墨韵三拍） ==================== */
+.seal-stage {
+  --seal-ease-silk: cubic-bezier(0.19, 1, 0.22, 1);
+  --seal-ease-mist: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --seal-line-strong: rgba(38, 35, 31, 0.26);
+  --seal-vermilion: #a8382b;
+  --seal-wing-open: min(118px, calc(50vw - 44px));
+  --seal-shutter-open: min(158px, calc(50vw - 22px));
+  --seal-pin-reveal-w: min(316px, calc(100vw - 44px));
+  transition: opacity 0.5s var(--seal-ease-silk), filter 0.5s var(--seal-ease-silk);
+}
+
+html[data-theme="night"] .seal-stage {
+  --seal-line-strong: rgba(232, 228, 220, 0.26);
+}
+
+.seal-stage.dissolving {
+  opacity: 0;
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+.seal-stage .seal-trigger {
+  position: relative;
+  z-index: 6;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 16px 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+  will-change: transform, opacity, filter;
+}
+
+.seal-stage .seal-glyph {
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  font-size: 46px;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--seal-vermilion);
+  transition: transform 0.35s var(--seal-ease-silk), opacity 0.35s ease;
+}
+
+.seal-stage .seal-trigger:hover .seal-glyph {
+  transform: scale(1.04);
+}
+
+.seal-stage .seal-trigger:active .seal-glyph {
+  transform: scale(0.92);
+}
+
+/* 水平左右封线（A） */
+.seal-stage .seal-wing {
+  position: absolute;
+  top: 50%;
+  width: min(108px, calc(50vw - 68px));
+  height: 1px;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.seal-stage .seal-wing.left {
+  right: calc(50% + 40px);
+  background: linear-gradient(90deg, transparent 0%, var(--seal-line-strong) 100%);
+}
+
+.seal-stage .seal-wing.right {
+  left: calc(50% + 40px);
+  background: linear-gradient(90deg, var(--seal-line-strong) 0%, transparent 100%);
+}
+
+/* 方案 A · 凝墨化散 */
+.seal-stage[data-seal-variant="a"] .seal-wing {
+  opacity: 1;
+  transition: transform 0.8s var(--seal-ease-silk) 0.14s, opacity 0.6s ease 0.14s;
+}
+
+.seal-stage[data-seal-variant="a"] .seal-trigger {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0px);
+  transition: transform 0.72s var(--seal-ease-silk) 0.12s, filter 0.65s var(--seal-ease-mist) 0.12s, opacity 0.58s ease 0.12s;
+}
+
+.seal-stage[data-seal-variant="a"].open .seal-trigger {
+  opacity: 0;
+  transform: scale(1.14);
+  filter: blur(8px);
+  pointer-events: none;
+  transition: transform 0.65s var(--seal-ease-silk) 0s, filter 0.58s var(--seal-ease-mist) 0s, opacity 0.5s ease 0s;
+}
+
+.seal-stage[data-seal-variant="a"].open .seal-wing.left {
+  transform: translateX(calc(-1 * var(--seal-wing-open)));
+  opacity: 0.45;
+  transition: transform 0.85s var(--seal-ease-silk) 0s, opacity 0.65s ease 0s;
+}
+
+.seal-stage[data-seal-variant="a"].open .seal-wing.right {
+  transform: translateX(var(--seal-wing-open));
+  opacity: 0.45;
+  transition: transform 0.85s var(--seal-ease-silk) 0s, opacity 0.65s ease 0s;
+}
+
+.seal-stage[data-seal-variant="a"] .seal-pin-reveal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(280px, calc(100vw - 48px));
+  transform: translate(-50%, -44%) scale(0.95);
+  filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.34s ease 0s, filter 0.36s ease 0s, transform 0.42s var(--seal-ease-silk) 0s;
+}
+
+.seal-stage[data-seal-variant="a"].open .seal-pin-reveal {
+  opacity: 1;
+  filter: blur(0px);
+  transform: translate(-50%, -44%) scale(1);
+  pointer-events: auto;
+  transition: opacity 0.6s ease 0.16s, filter 0.62s var(--seal-ease-silk) 0.16s, transform 0.7s var(--seal-ease-silk) 0.16s;
+}
+
+/* 竖轴门缝线（B） */
+.seal-stage .shutter-seam {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1px;
+  height: 118px;
+  margin-top: -59px;
+  background: linear-gradient(180deg, transparent 0%, var(--line-subtle) 18%, var(--seal-line-strong) 50%, var(--line-subtle) 82%, transparent 100%);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.seal-stage .shutter-seam.left {
+  transform: translateX(-36px);
+}
+
+.seal-stage .shutter-seam.right {
+  transform: translateX(36px);
+}
+
+.seal-stage[data-seal-variant="b"] .shutter-seam {
+  opacity: 1;
+  transition: transform 0.9s var(--seal-ease-silk), opacity 0.6s ease;
+}
+
+.seal-stage[data-seal-variant="b"] .seal-trigger {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0px);
+  transition: transform 0.85s var(--seal-ease-silk) 0.08s, filter 0.65s ease 0.08s, opacity 0.55s ease 0.08s;
+}
+
+.seal-stage[data-seal-variant="b"].open .shutter-seam.left {
+  transform: translateX(calc(-1 * var(--seal-shutter-open)));
+}
+
+.seal-stage[data-seal-variant="b"].open .shutter-seam.right {
+  transform: translateX(var(--seal-shutter-open));
+}
+
+.seal-stage[data-seal-variant="b"].open .seal-trigger {
+  transform: translateY(-74px) scale(0.68);
+  opacity: 0.72;
+  transition: transform 0.9s var(--seal-ease-silk) 0s, opacity 0.6s ease 0s;
+}
+
+.seal-stage[data-seal-variant="b"] .seal-pin-reveal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--seal-pin-reveal-w);
+  transform: translate(-50%, -20%);
+  clip-path: inset(0 50% 0 50%);
+  opacity: 0.25;
+  pointer-events: none;
+  transition: clip-path 0.9s var(--seal-ease-silk), opacity 0.55s ease;
+}
+
+.seal-stage[data-seal-variant="b"].open .seal-pin-reveal {
+  clip-path: inset(0 0% 0 0%);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 上下双封带（C） */
+.seal-stage .cadence-band {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(260px, calc(100vw - 64px));
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent 0%, var(--seal-line-strong) 20%, var(--seal-line-strong) 80%, transparent 100%);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.seal-stage .cadence-band::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  width: 68px;
+  height: 9px;
+  margin-left: -34px;
+  background: var(--bg-paper);
+  transition: transform 0.65s var(--seal-ease-silk), opacity 0.45s ease, background-color 0.45s ease;
+}
+
+.seal-stage[data-seal-variant="c"] .cadence-band {
+  opacity: 1;
+  transition: transform 0.8s var(--seal-ease-silk) 0.16s, opacity 0.6s ease 0.16s;
+}
+
+.seal-stage[data-seal-variant="c"] .seal-trigger {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: transform 0.8s var(--seal-ease-silk) 0.16s, opacity 0.6s ease 0.16s;
+}
+
+.seal-stage[data-seal-variant="c"].open .cadence-band::before {
+  transform: scaleX(0);
+  opacity: 0;
+}
+
+.seal-stage[data-seal-variant="c"].open .cadence-band.upper {
+  transform: translate(-50%, -44px) scaleX(1.1);
+  opacity: 0.72;
+  transition: transform 0.85s var(--seal-ease-silk) 0.04s, opacity 0.6s ease 0.04s;
+}
+
+.seal-stage[data-seal-variant="c"].open .cadence-band.lower {
+  transform: translate(-50%, 44px) scaleX(1.1);
+  opacity: 0.72;
+  transition: transform 0.85s var(--seal-ease-silk) 0.04s, opacity 0.6s ease 0.04s;
+}
+
+.seal-stage[data-seal-variant="c"].open .seal-trigger {
+  transform: translateY(-78px) scale(0.66);
+  opacity: 0.75;
+  transition: transform 0.85s var(--seal-ease-silk) 0.04s, opacity 0.6s ease 0.04s;
+}
+
+.seal-stage[data-seal-variant="c"] .seal-pin-reveal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(280px, calc(100vw - 48px));
+  transform: translate(-50%, -14%);
+  filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease 0s, filter 0.3s ease 0s, transform 0.35s var(--seal-ease-silk) 0s;
+}
+
+.seal-stage[data-seal-variant="c"].open .seal-pin-reveal {
+  opacity: 1;
+  filter: blur(0px);
+  transform: translate(-50%, -22%);
+  pointer-events: auto;
+  transition: opacity 0.62s ease 0.22s, filter 0.62s var(--seal-ease-silk) 0.22s, transform 0.72s var(--seal-ease-silk) 0.22s;
+}
+
+/* 6 道底线与落点 */
+.seal-pin-row {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  cursor: text;
+  padding: 8px 4px;
+}
+
+@keyframes seal-pin-shake {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-6px); }
+  36% { transform: translateX(5px); }
+  54% { transform: translateX(-4px); }
+  72% { transform: translateX(3px); }
+  90% { transform: translateX(-1px); }
+}
+
+.seal-pin-row.shake {
+  animation: seal-pin-shake 0.45s ease;
+}
+
+.seal-pin-slot {
+  position: relative;
+  width: 26px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.seal-pin-line {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--seal-line-strong);
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.seal-pin-slot.active .seal-pin-line {
+  background: var(--seal-vermilion);
+  transform: scaleY(1.6);
+}
+
+.seal-pin-slot.error .seal-pin-line {
+  background: var(--seal-vermilion);
+}
+
+.seal-pin-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fg-ink);
+  transform: scale(0);
+  opacity: 0;
+  transition: transform 0.26s var(--seal-ease-silk), opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.seal-pin-slot.filled .seal-pin-dot {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.seal-pin-slot.error .seal-pin-dot {
+  background: var(--seal-vermilion);
+}
+
+/* ==================== 无栏「启门」登录页动效 ==================== */
+.login-gate {
+  --login-ease-silk: cubic-bezier(0.19, 1, 0.22, 1);
+  --login-line-strong: rgba(38, 35, 31, 0.26);
+  transition: opacity 0.55s var(--login-ease-silk), filter 0.55s var(--login-ease-silk), transform 0.55s var(--login-ease-silk);
+}
+
+html[data-theme="night"] .login-gate {
+  --login-line-strong: rgba(232, 228, 220, 0.28);
+}
+
+.login-gate.dissolving {
+  opacity: 0;
+  filter: blur(7px);
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.login-gate-header {
+  position: relative;
+  width: 100%;
+  height: 92px;
+  margin-bottom: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+  transform: translateY(96px);
+  transition: transform 0.85s var(--login-ease-silk) 0.13s;
+}
+
+.login-gate.open .login-gate-header {
+  transform: translateY(0);
+  transition: transform 0.85s var(--login-ease-silk) 0s;
+}
+
+.login-h-wing {
+  position: absolute;
+  top: 50%;
+  width: min(98px, 23vw);
+  height: 1px;
+  pointer-events: none;
+  opacity: 1;
+  will-change: transform, opacity;
+  transition: transform 0.88s var(--login-ease-silk) 0.12s, opacity 0.6s ease 0.12s;
+}
+
+.login-h-wing.left {
+  right: calc(50% + 42px);
+  background: linear-gradient(90deg, transparent 0%, var(--login-line-strong) 100%);
+}
+
+.login-h-wing.right {
+  left: calc(50% + 42px);
+  background: linear-gradient(90deg, var(--login-line-strong) 0%, transparent 100%);
+}
+
+.login-gate.open .login-h-wing.left {
+  transform: translateX(calc(-1 * min(96px, calc(50vw - 56px))));
+  opacity: 0.22;
+  transition: transform 0.9s var(--login-ease-silk) 0s, opacity 0.5s ease 0s;
+}
+
+.login-gate.open .login-h-wing.right {
+  transform: translateX(min(96px, calc(50vw - 56px)));
+  opacity: 0.22;
+  transition: transform 0.9s var(--login-ease-silk) 0s, opacity 0.5s ease 0s;
+}
+
+.login-center-trigger {
+  position: relative;
+  z-index: 4;
+  background: none;
+  border: none;
+  padding: 14px 20px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+  transition: transform 0.8s var(--login-ease-silk) 0.12s, opacity 0.5s ease 0.12s;
+}
+
+.login-center-trigger:hover {
+  transform: scale(1.06);
+}
+
+.login-center-trigger:active {
+  transform: scale(0.92);
+}
+
+.login-gate.open .login-center-trigger {
+  transform: scale(0.76);
+  opacity: 0.84;
+  transition: transform 0.82s var(--login-ease-silk) 0s, opacity 0.5s ease 0s;
+}
+
+.login-form-area {
+  width: 100%;
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateY(14px);
+  pointer-events: none;
+  will-change: transform, opacity, filter;
+  transition: opacity 0.32s ease 0s, filter 0.32s ease 0s, transform 0.42s var(--login-ease-silk) 0s;
+}
+
+.login-gate.open .login-form-area {
+  opacity: 1;
+  filter: blur(0px);
+  transform: translateY(0);
+  pointer-events: auto;
+  transition: opacity 0.68s ease 0.18s, filter 0.68s var(--login-ease-silk) 0.18s, transform 0.78s var(--login-ease-silk) 0.18s;
+}
+
+@keyframes login-form-shake {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-6px); }
+  36% { transform: translateX(5px); }
+  54% { transform: translateX(-4px); }
+  72% { transform: translateX(3px); }
+  90% { transform: translateX(-1px); }
+}
+
+.login-fields.shake {
+  animation: login-form-shake 0.44s ease;
+}
+
+/* 底部极简日月微符（各自保持自然朝向） */
+.login-celestial-icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 17px;
+  height: 17px;
+  transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.login-celestial-sun {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+html[data-theme="night"] .login-celestial-sun {
+  opacity: 0;
+  transform: rotate(75deg) scale(0.72);
+}
+
+.login-celestial-moon {
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.72);
+}
+
+html[data-theme="night"] .login-celestial-moon {
+  opacity: 1;
+  transform: rotate(-12deg) scale(1);
+}

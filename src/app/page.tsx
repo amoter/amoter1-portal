@@ -1,17 +1,9 @@
-import { Lora } from "next/font/google";
 import Link from "next/link";
 import { DailyPoemCard } from "@/components/daily-poem-card";
 import { SeasonToggle } from "@/components/season-toggle";
 import { SignOutButton } from "@/components/sign-out-button";
 import { SnowCanvas } from "@/components/snow-canvas";
 import { RippleMark } from "@/components/wordmark";
-
-const loraBoldItalic = Lora({
-  subsets: ["latin"],
-  weight: "700",
-  style: "italic",
-  display: "swap",
-});
 
 const ENTRIES = [
   {
@@ -38,9 +30,7 @@ export default function HomePage() {
         <header className="fade-in flex items-center justify-between border-b border-(--line-subtle) pb-4">
           <div className="text-safe-zone inline-flex items-center gap-2.5 text-(--fg-ink)">
             <RippleMark className="h-5 w-6 opacity-80" />
-            <span
-              className={`${loraBoldItalic.className} text-sm font-bold italic tracking-[0.18em] text-(--fg-ink)/80`}
-            >
+            <span className="font-serif-cn text-sm italic tracking-[0.18em] text-(--fg-ink)/80">
               amoter1.com
             </span>
           </div>

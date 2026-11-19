@@ -1,11 +1,15 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { deletePost, createReply } from "@/lib/timeline/store";
+import { isTimelineRequestUnsealed } from "@/lib/timeline/seal";
 
 export async function DELETE(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  if (!(await isTimelineRequestUnsealed())) {
+    return NextResponse.json({ error: "动态已封印" }, { status: 403 });
+  }
   const { id } = await params;
   const ok = await deletePost(id);
   if (!ok) {
@@ -19,6 +23,9 @@ export async function POST(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  if (!(await isTimelineRequestUnsealed())) {
+    return NextResponse.json({ error: "动态已封印" }, { status: 403 });
+  }
   const { id } = await params;
   try {
     const { content } = await req.json();
