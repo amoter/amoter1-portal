@@ -18,6 +18,12 @@ const ENTRIES = [
     en: "SOUNDSCAPE",
     href: "/sound",
   },
+  {
+    no: "03",
+    title: "留笺",
+    en: "NOTES",
+    href: "/notes",
+  },
 ];
 
 export default function HomePage() {
@@ -40,7 +46,7 @@ export default function HomePage() {
 
         {/* 中部主视觉：左主栏 + 右诗词栏 */}
         <div className="my-auto grid grid-cols-1 items-center gap-12 py-10 lg:grid-cols-12 lg:gap-16">
-          {/* 左栏：以诗为题 + 双入口目录 */}
+          {/* 左栏：以诗为题 + 入口目录 */}
           <div className="lg:col-span-7">
             <h1 className="text-safe-zone fade-in d1 inline-flex flex-col font-serif-cn text-[24px] leading-[1.6] font-normal tracking-[0.14em] text-(--fg-ink) sm:text-[40px] sm:leading-[1.55] sm:tracking-[0.2em]">
               <span className="whitespace-nowrap">人生到处知何似</span>
@@ -49,7 +55,7 @@ export default function HomePage() {
               </span>
             </h1>
 
-            {/* 精简双入口列表 */}
+            {/* 精简入口列表 */}
             <nav
               aria-label="主入口"
               className="fade-in d2 mt-11 max-w-[460px] divide-y divide-(--line-subtle) border-y border-(--line-subtle)"
