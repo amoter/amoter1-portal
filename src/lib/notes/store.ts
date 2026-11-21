@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import type { NoteEntry, NoteReply, NotesBoardData } from "./types";
 
-const STALE_PENDING_MS = 3 * 60 * 1000;
+const STALE_PENDING_MS = 5 * 60 * 1000;
 const STALE_ERROR_TEXT = "思考超时，可以点下方「重试」再唤一次。";
 const MAX_MEMORY_CHARS = 20_000;
 const DISCUSSION_HEADING = "## 与主人的讨论沉淀";
@@ -47,7 +48,7 @@ function createWelcomeBoard(): NotesBoardData {
 export function getAgentDataDir(): string {
   const configured = process.env.AGENT_DATA_DIR?.trim();
   if (configured) return configured;
-  if (process.platform === "linux") return "/var/www/amoter1-agent";
+  if (os.platform() === "linux") return "/var/www/amoter1-agent";
   return path.join(process.cwd(), ".agent-data");
 }
 

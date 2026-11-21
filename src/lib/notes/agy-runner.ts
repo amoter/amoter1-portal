@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import os from "node:os";
 import {
   appendMemory,
   completeAiNote,
@@ -13,7 +14,7 @@ import type { NoteEntry } from "./types";
 
 const DEFAULT_MODEL = "gemini-pro-orchestrator-neon";
 const DEFAULT_AGY_BIN = "/root/.local/bin/agy";
-const HARD_TIMEOUT_MS = 125_000;
+const HARD_TIMEOUT_MS = 260_000;
 const MAX_ARTIFACT_HTML_CHARS = 60_000;
 
 const globalForAgy = globalThis as typeof globalThis & {
@@ -113,7 +114,7 @@ function runAgyPrompt(prompt: string): Promise<string> {
       ...process.env,
       HOME: process.env.HOME || "/root",
       PATH:
-        process.platform === "linux"
+        os.platform() === "linux"
           ? `/root/.local/bin:${basePath}`
           : basePath,
       // systemd 等无 TTY 环境下必须显式提供 SSH_CONNECTION，避免 agy 尝试拉起系统钥匙串
@@ -133,7 +134,7 @@ function runAgyPrompt(prompt: string): Promise<string> {
         model,
         "--disable-slash-commands",
         "--print-timeout",
-        "110s",
+        "240s",
         "-p",
         prompt,
       ],
@@ -206,6 +207,12 @@ function runAgyPrompt(prompt: string): Promise<string> {
           stderr.trim().slice(0, 600),
         );
       }
+      if (code === 3) {
+        reject(
+          new Error("这次它查资料或思量得太久超时了，可以点「重试」再唤一次。"),
+        );
+        return;
+      }
       reject(
         new Error(
           `驻站助手暂时没能接上话（退出码 ${code ?? "未知"}），可以点「重试」。`,
@@ -272,7 +279,7 @@ ${formatThreadForPrompt(targetNote)}
 要求：
 1. 用简体中文，像一个有独立思考、真诚克制的同伴，不要客服套话、不要感叹号刷屏、不要堆砌冗长的小标题和大列表。
 2. 遵循记忆里的底线；如果主人正在和你商量你的名字、来历、关注方向或相处方式，直接坦诚地给出有想法的回应，不要敷衍。
-3. 只通过输出纯 JSON 回答，不要调用终端命令或修改本地文件；如需核对客观事实，可以使用联网搜索，并分清核实过的事实与你的个人看法。
+3. 上下文已完整提供，禁止调用任何本地文件查看、目录扫描或终端命令工具；日常对话或商量想法时直接作答，仅在确实需要核实外部事实时才做一次简短联网搜索，并分清核实过的事实与你的个人看法。
 4. 严格输出单个 JSON 对象（不要额外包裹说明文字）：
 {
   "reply": "给主人的回复正文",
@@ -307,7 +314,7 @@ ${hintBlock}
 要求：
 1. 用简体中文，简洁、有质感、像真人在纸条上写字，不要端架子也不要客服腔。
 2. 遵循记忆里的三条底线（内容求真与人设分离、小玩具只作配菜、长出自己的独立存在感）。
-3. 只通过输出纯 JSON 回答，不要调用终端命令或修改本地文件；如需查证事实可以使用联网搜索。
+3. 上下文已完整提供，禁止调用任何本地文件查看、目录扫描或终端命令工具；日常对话或商量想法时直接作答，仅在确实需要核实外部事实时才做一次简短联网搜索。
 4. 严格输出单个 JSON 对象：
 {
   "title": "2到10字的简短笺题",
