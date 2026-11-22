@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { enqueueProactiveNoteJob, enqueueReplyJob } from "@/lib/notes/agy-runner";
+import { isNotesRequestUnsealed } from "@/lib/notes/seal";
 import {
   addUserReplyWithPendingAi,
   deleteNote,
@@ -13,6 +14,9 @@ export async function POST(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  if (!(await isNotesRequestUnsealed())) {
+    return NextResponse.json({ error: "留笺已封印" }, { status: 403 });
+  }
   const { id } = await params;
 
   let body: { action?: unknown; content?: unknown; replyId?: unknown };
@@ -80,6 +84,9 @@ export async function DELETE(
   _req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  if (!(await isNotesRequestUnsealed())) {
+    return NextResponse.json({ error: "留笺已封印" }, { status: 403 });
+  }
   const { id } = await params;
   const ok = deleteNote(id);
   if (!ok) {

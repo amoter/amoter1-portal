@@ -56,9 +56,11 @@ function ArtifactBox({ html }: { html: string }) {
 export function NotesView({
   initialNotes,
   initialMemory,
+  onReseal,
 }: {
   initialNotes: NoteEntry[];
   initialMemory: string;
+  onReseal?: () => void;
 }) {
   const [notes, setNotes] = useState<NoteEntry[]>(initialNotes);
   const [newContent, setNewContent] = useState("");
@@ -310,7 +312,17 @@ export function NotesView({
         <header className="fade-in flex items-center justify-between gap-2 border-b border-(--line-subtle) pb-4">
           <Wordmark />
 
-          <div className="flex shrink-0 items-center gap-3 sm:gap-4 whitespace-nowrap">
+          <div className="flex shrink-0 items-center gap-2.5 sm:gap-4 whitespace-nowrap">
+            {onReseal && (
+              <button
+                type="button"
+                onClick={onReseal}
+                className="text-safe-zone font-serif-cn text-[12px] tracking-[0.2em] text-(--fg-muted) transition-colors hover:text-[#a8382b] cursor-pointer"
+                title="重新封印留笺"
+              >
+                缄封
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setMemoryOpen((prev) => !prev)}

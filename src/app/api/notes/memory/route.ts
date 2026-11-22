@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
+import { isNotesRequestUnsealed } from "@/lib/notes/seal";
 import { writeMemory } from "@/lib/notes/store";
 
 export async function PUT(req: Request) {
+  if (!(await isNotesRequestUnsealed())) {
+    return NextResponse.json({ error: "留笺已封印" }, { status: 403 });
+  }
   let body: { memory?: unknown };
   try {
     body = (await req.json()) as { memory?: unknown };

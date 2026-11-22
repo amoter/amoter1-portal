@@ -1,5 +1,6 @@
 import { NextResponse, connection } from "next/server";
 import { enqueueProactiveNoteJob, enqueueReplyJob } from "@/lib/notes/agy-runner";
+import { isNotesRequestUnsealed } from "@/lib/notes/seal";
 import {
   createPendingAiNote,
   createUserNoteWithPendingAi,
@@ -11,6 +12,9 @@ const MAX_CONTENT_CHARS = 5000;
 
 export async function GET() {
   await connection();
+  if (!(await isNotesRequestUnsealed())) {
+    return NextResponse.json({ error: "留笺已封印" }, { status: 403 });
+  }
   return NextResponse.json(
     {
       notes: readBoard(),
@@ -21,6 +25,9 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  if (!(await isNotesRequestUnsealed())) {
+    return NextResponse.json({ error: "留笺已封印" }, { status: 403 });
+  }
   let body: { action?: unknown; content?: unknown; hint?: unknown };
   try {
     body = (await req.json()) as {
