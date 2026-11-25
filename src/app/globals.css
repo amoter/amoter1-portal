@@ -6,6 +6,11 @@
   --fg-ink: #26231f;
   --fg-muted: rgba(38, 35, 31, 0.5);
   --line-subtle: rgba(38, 35, 31, 0.14);
+  color-scheme: light;
+}
+
+html {
+  background: var(--bg-paper);
 }
 
 html[data-theme="night"] {
@@ -14,6 +19,7 @@ html[data-theme="night"] {
   --fg-ink: #e8e4dc;
   --fg-muted: rgba(232, 228, 220, 0.52);
   --line-subtle: rgba(232, 228, 220, 0.14);
+  color-scheme: dark;
 }
 
 body {

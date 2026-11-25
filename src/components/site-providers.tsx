@@ -7,10 +7,14 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
 } from "react";
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export type ThemeMode = "day" | "night";
 export type AmbientKey = "snow" | "fire" | "rain";
@@ -138,7 +142,7 @@ export function SiteProviders({ children }: { children: ReactNode }) {
   }, []);
 
   // 初始化主题
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     try {
       const saved = localStorage.getItem("amoter_theme");
       const initial: ThemeMode = saved === "night" ? "night" : "day";
