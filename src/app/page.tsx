@@ -3,7 +3,6 @@ import { DailyPoemCard } from "@/components/daily-poem-card";
 import { SeasonToggle } from "@/components/season-toggle";
 import { SignOutButton } from "@/components/sign-out-button";
 import { SnowCanvas } from "@/components/snow-canvas";
-import { RippleMark } from "@/components/wordmark";
 
 const ENTRIES = [
   {
@@ -34,8 +33,7 @@ export default function HomePage() {
       <div className="pointer-events-none relative z-10 mx-auto flex min-h-dvh max-w-[1160px] flex-col justify-between px-7 py-8 sm:px-14 sm:py-12">
         {/* 顶栏：左刊头 + 右昼夜时令切换 */}
         <header className="fade-in flex items-center justify-between border-b border-(--line-subtle) pb-4">
-          <div className="text-safe-zone inline-flex items-center gap-2.5 text-(--fg-ink)">
-            <RippleMark className="h-5 w-6 opacity-80" />
+          <div className="text-safe-zone inline-flex items-center text-(--fg-ink)">
             <span className="font-serif-cn text-sm italic tracking-[0.18em] text-(--fg-ink)/80">
               amoter1.com
             </span>
