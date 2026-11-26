@@ -1,10 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
-import { SeasonToggle } from "@/components/season-toggle";
-import { SnowCanvas } from "@/components/snow-canvas";
-import { Wordmark } from "@/components/wordmark";
+import { SubpageShell } from "@/components/subpage-shell";
 import type { NoteEntry } from "@/lib/notes/types";
 
 function formatDate(dateStr: string) {
@@ -304,45 +301,38 @@ export function NotesView({
   }
 
   return (
-    <div className="relative min-h-dvh overflow-x-hidden">
-      <SnowCanvas />
-
-      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[720px] flex-col justify-between px-6 py-8 sm:px-14 sm:py-12">
-        {/* 顶栏 */}
-        <header className="fade-in flex items-center justify-between gap-2 border-b border-(--line-subtle) pb-4">
-          <Wordmark />
-
-          <div className="flex shrink-0 items-center gap-2.5 sm:gap-4 whitespace-nowrap">
-            {onReseal && (
-              <button
-                type="button"
-                onClick={onReseal}
-                className="text-safe-zone font-serif-cn text-[12px] tracking-[0.2em] text-(--fg-muted) transition-colors hover:text-[#a8382b] cursor-pointer"
-                title="重新封印留笺"
-              >
-                缄封
-              </button>
-            )}
+    <SubpageShell
+      contentWidth="narrow"
+      footerLabel="留笺"
+      actions={
+        <>
+          <button
+            type="button"
+            onClick={() => setMemoryOpen((prev) => !prev)}
+            aria-expanded={memoryOpen}
+            className={`font-serif-cn text-xs tracking-[0.2em] transition-colors cursor-pointer ${
+              memoryOpen
+                ? "text-[#a8382b]"
+                : "text-(--fg-muted) hover:text-(--fg-ink)"
+            }`}
+          >
+            记忆{memoryDirty ? "·" : ""}
+          </button>
+          {onReseal && (
             <button
               type="button"
-              onClick={() => setMemoryOpen((prev) => !prev)}
-              aria-expanded={memoryOpen}
-              className={`text-safe-zone font-serif-cn text-[12px] tracking-[0.2em] transition-colors cursor-pointer ${
-                memoryOpen
-                  ? "text-[#a8382b]"
-                  : "text-(--fg-muted) hover:text-(--fg-ink)"
-              }`}
+              onClick={onReseal}
+              className="font-serif-cn text-xs tracking-[0.2em] text-(--fg-muted) transition-colors hover:text-[#a8382b] cursor-pointer"
+              title="重新封印留笺"
             >
-              记忆{memoryDirty ? "·" : ""}
+              缄封
             </button>
-            <SeasonToggle />
-          </div>
-        </header>
-
-        {/* 主体区域 */}
-        <main className="my-10 flex-1 sm:my-12">
-          {/* 可折叠长期记忆抽屉 */}
-          {memoryOpen && (
+          )}
+        </>
+      }
+    >
+      {/* 可折叠长期记忆抽屉 */}
+      {memoryOpen && (
             <section className="text-safe-zone fade-in mb-9 border-b border-(--line-subtle) pb-6">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <p className="font-serif-cn text-xs leading-relaxed tracking-[0.06em] text-(--fg-muted)">
@@ -644,23 +634,7 @@ export function NotesView({
                 );
               })
             )}
-          </section>
-        </main>
-
-        {/* 底栏 */}
-        <footer className="fade-in pt-8 text-xs text-(--fg-muted)">
-          <div className="flex items-center justify-between border-t border-(--line-subtle) pt-5 font-serif-cn tracking-[0.2em]">
-            <span className="text-safe-zone">雪泥鸿爪</span>
-            <Link
-              href="/"
-              className="text-safe-zone transition-colors hover:text-(--fg-ink)"
-            >
-              回望主页
-            </Link>
-            <span className="text-safe-zone">留笺待雪</span>
-          </div>
-        </footer>
-      </div>
-    </div>
+      </section>
+    </SubpageShell>
   );
 }

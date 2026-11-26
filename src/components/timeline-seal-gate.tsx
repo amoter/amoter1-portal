@@ -243,7 +243,7 @@ export function TimelineSealGate() {
             href="/"
             className="text-safe-zone pointer-events-auto font-serif-cn text-xs tracking-[0.22em] text-(--fg-muted) transition-colors hover:text-(--fg-ink)"
           >
-            ← 返回主页
+            返回主页
           </Link>
           <SeasonToggle />
         </header>

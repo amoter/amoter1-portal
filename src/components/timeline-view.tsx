@@ -1,9 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import Link from "next/link";
-import { SnowCanvas } from "@/components/snow-canvas";
-import { Wordmark } from "@/components/wordmark";
+import { SubpageShell } from "@/components/subpage-shell";
 import { Post, Reply } from "@/lib/timeline/types";
 
 // 格式化时间为：2026.10.28 22:40
@@ -130,34 +128,24 @@ export function TimelineView({
   }, []);
 
   return (
-    <div className="relative min-h-dvh overflow-x-hidden">
-      {/* 背景：雪泥鸿爪画布（鼠标划动留爪印、点击惊鸿踏雪） */}
-      <SnowCanvas />
-
-      {/* 前景内容容器 */}
-      <div className="relative z-10 min-h-dvh flex flex-col justify-between px-6 py-8 sm:px-16 sm:py-12 max-w-[720px] mx-auto w-full">
-        {/* 顶部标题区（沿用主页极简规范） */}
-        <header className="fade-in flex items-center justify-between text-xs tracking-[0.3em] text-(--fg-muted)">
-          <Wordmark />
-          <div className="flex items-center gap-3.5">
-            {onReseal && (
-              <button
-                type="button"
-                onClick={onReseal}
-                className="font-serif-cn text-[12px] tracking-[0.2em] text-(--fg-muted) transition-colors hover:text-[#a8382b] cursor-pointer"
-                title="重新封印动态"
-              >
-                缄封
-              </button>
-            )}
-            <span className="font-serif-cn tracking-widest text-[13px]">动态</span>
-          </div>
-        </header>
-
-        {/* 主体区域 */}
-        <main className="my-14 flex-1">
-          {/* 发帖输入区：多行文本保留换行，发丝细线包裹 */}
-          <section className="fade-in d1 border-b border-(--line-subtle) pb-8 mb-12">
+    <SubpageShell
+      contentWidth="narrow"
+      footerLabel="动态"
+      actions={
+        onReseal ? (
+          <button
+            type="button"
+            onClick={onReseal}
+            className="font-serif-cn text-xs tracking-[0.2em] text-(--fg-muted) transition-colors hover:text-[#a8382b] cursor-pointer"
+            title="重新封印动态"
+          >
+            缄封
+          </button>
+        ) : undefined
+      }
+    >
+      {/* 发帖输入区：多行文本保留换行，发丝细线包裹 */}
+      <section className="fade-in d1 border-b border-(--line-subtle) pb-8 mb-12">
           <form onSubmit={handleCreatePost}>
             <textarea
               ref={textareaRef}
@@ -300,19 +288,7 @@ export function TimelineView({
               );
             })
           )}
-        </section>
-      </main>
-
-      {/* 底部统一页脚 */}
-      <footer className="fade-in text-xs text-(--fg-muted) pt-12">
-        <div className="flex justify-between items-center border-t border-(--line-subtle) pt-6">
-          <span className="font-serif-cn tracking-[0.2em]">雪泥鸿爪</span>
-          <Link href="/" className="hover:text-(--fg-ink) transition-colors font-serif-cn tracking-[0.2em]">
-            回望主页
-          </Link>
-        </div>
-      </footer>
-      </div>
-    </div>
+      </section>
+    </SubpageShell>
   );
 }
