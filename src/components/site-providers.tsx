@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Suspense,
   createContext,
   useCallback,
   useContext,
@@ -98,8 +99,49 @@ function createWhiteNoiseBuffer(ctx: AudioContext, seconds = 3): AudioBuffer {
   return buffer;
 }
 
-export function SiteProviders({ children }: { children: ReactNode }) {
+function FloatingMiniBar({
+  isPlaying,
+  anyAmbientActive,
+  currentTrackName,
+  togglePlayPause,
+}: {
+  isPlaying: boolean;
+  anyAmbientActive: boolean;
+  currentTrackName?: string;
+  togglePlayPause: () => void;
+}) {
   const pathname = usePathname();
+  const showMiniBar =
+    pathname !== "/sound" &&
+    pathname !== "/login" &&
+    (isPlaying || anyAmbientActive);
+
+  if (!showMiniBar) return null;
+
+  return (
+    <div className="fixed right-5 bottom-14 z-40 flex items-center gap-3 rounded-xs border border-(--line-subtle) bg-(--bg-card) px-3.5 py-2 text-xs text-(--fg-ink) shadow-xs backdrop-blur-sm sm:right-8 sm:bottom-16">
+      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#a8382b]" />
+      <Link
+        href="/sound"
+        className="max-w-[160px] truncate font-serif-cn tracking-wider hover:text-[#a8382b]"
+      >
+        {isPlaying && currentTrackName ? currentTrackName : "寒窗天籁 · 听雪中"}
+      </Link>
+      {isPlaying && (
+        <button
+          type="button"
+          onClick={togglePlayPause}
+          className="cursor-pointer text-(--fg-muted) hover:text-(--fg-ink)"
+          title="暂停"
+        >
+          暂停
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function SiteProviders({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<ThemeMode>("day");
 
   const [ambient, setAmbient] = useState<Record<AmbientKey, AmbientChannelState>>({
@@ -468,10 +510,6 @@ export function SiteProviders({ children }: { children: ReactNode }) {
 
   const anyAmbientActive =
     ambient.snow.enabled || ambient.fire.enabled || ambient.rain.enabled;
-  const showMiniBar =
-    pathname !== "/sound" &&
-    pathname !== "/login" &&
-    (isPlaying || anyAmbientActive);
 
   return (
     <SiteContext.Provider
@@ -502,29 +540,14 @@ export function SiteProviders({ children }: { children: ReactNode }) {
       {children}
 
       {/* 跨页面悬浮微播控条（仅在播放中且不在 /sound 页时浮现） */}
-      {showMiniBar && (
-        <div className="fixed right-5 bottom-14 z-40 flex items-center gap-3 rounded-xs border border-(--line-subtle) bg-(--bg-card) px-3.5 py-2 text-xs text-(--fg-ink) shadow-xs backdrop-blur-sm sm:right-8 sm:bottom-16">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#a8382b]" />
-          <Link
-            href="/sound"
-            className="max-w-[160px] truncate font-serif-cn tracking-wider hover:text-[#a8382b]"
-          >
-            {isPlaying && currentTrack
-              ? currentTrack.name
-              : "寒窗天籁 · 听雪中"}
-          </Link>
-          {isPlaying && (
-            <button
-              type="button"
-              onClick={togglePlayPause}
-              className="cursor-pointer text-(--fg-muted) hover:text-(--fg-ink)"
-              title="暂停"
-            >
-              暂停
-            </button>
-          )}
-        </div>
-      )}
+      <Suspense fallback={null}>
+        <FloatingMiniBar
+          isPlaying={isPlaying}
+          anyAmbientActive={anyAmbientActive}
+          currentTrackName={currentTrack?.name}
+          togglePlayPause={togglePlayPause}
+        />
+      </Suspense>
     </SiteContext.Provider>
   );
 }

@@ -303,7 +303,7 @@ export function NotesView({
   return (
     <SubpageShell
       contentWidth="narrow"
-      footerLabel="留笺"
+      footerLabel="留言"
       actions={
         <>
           <button

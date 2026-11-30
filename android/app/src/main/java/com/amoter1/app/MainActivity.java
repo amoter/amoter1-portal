@@ -1,8 +1,10 @@
 package com.amoter1.app;
 
 import android.annotation.SuppressLint;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.KeyEvent;
@@ -62,7 +64,17 @@ public class MainActivity extends AppCompatActivity {
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                view.loadUrl(request.getUrl().toString());
+                Uri uri = request.getUrl();
+                String host = uri.getHost();
+                if (host != null && (host.equalsIgnoreCase("amoter1.com") || host.equalsIgnoreCase("www.amoter1.com"))) {
+                    return false;
+                }
+                try {
+                    Intent external = new Intent(Intent.ACTION_VIEW, uri);
+                    startActivity(external);
+                } catch (Exception ignored) {
+                    return false;
+                }
                 return true;
             }
 
@@ -80,7 +92,40 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        webView.loadUrl("https://amoter1.com");
+        String shareUrl = buildShareUrlFromIntent(getIntent());
+        webView.loadUrl(shareUrl != null ? shareUrl : "https://amoter1.com");
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String shareUrl = buildShareUrlFromIntent(intent);
+        if (shareUrl != null && webView != null) {
+            webView.loadUrl(shareUrl);
+        }
+    }
+
+    private String buildShareUrlFromIntent(Intent intent) {
+        if (intent == null) return null;
+        String action = intent.getAction();
+        String type = intent.getType();
+        if (!Intent.ACTION_SEND.equals(action) || type == null || !type.startsWith("text/")) {
+            return null;
+        }
+        String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
+        String text = intent.getStringExtra(Intent.EXTRA_TEXT);
+        if ((subject == null || subject.trim().isEmpty()) && (text == null || text.trim().isEmpty())) {
+            return null;
+        }
+        Uri.Builder builder = Uri.parse("https://amoter1.com/share").buildUpon();
+        if (subject != null && !subject.trim().isEmpty()) {
+            builder.appendQueryParameter("title", subject.trim());
+        }
+        if (text != null && !text.trim().isEmpty()) {
+            builder.appendQueryParameter("text", text.trim());
+        }
+        return builder.build().toString();
     }
 
     private void saveThemePref(boolean isNight) {

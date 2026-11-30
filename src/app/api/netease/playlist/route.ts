@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import api from "@neteasecloudmusicapienhanced/api";
 import { DEFAULT_PLAYLIST_ID, getNeteaseCookie } from "@/lib/netease";
+import { canAccessModule } from "@/lib/seal/vault";
 
 type RawTrack = {
   id: number;
@@ -12,6 +13,9 @@ type RawTrack = {
 };
 
 export async function GET(request: Request) {
+  if (!(await canAccessModule("sound"))) {
+    return NextResponse.json({ error: "听雪已封印" }, { status: 403 });
+  }
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id")?.trim() || DEFAULT_PLAYLIST_ID;

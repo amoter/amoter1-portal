@@ -99,3 +99,31 @@ export const SESSION_COOKIE_OPTIONS = {
   maxAge: SESSION_MAX_AGE_SEC,
   secure: process.env.NODE_ENV === "production",
 };
+
+/**
+ * 校验 AGY 自动化同步接口所携带的专属密钥（AI_MEMORY_TOKEN）。
+ * 纯 Web API 实现，兼容 proxy.ts 与 Node Route Handler。
+ */
+export function verifyApiMemoryToken(req: Request): boolean {
+  const configured = (process.env.AI_MEMORY_TOKEN || "").trim();
+  if (!configured || configured.length < 16) return false;
+
+  const authHeader = req.headers.get("authorization") || "";
+  const bearer = authHeader.toLowerCase().startsWith("bearer ")
+    ? authHeader.slice(7).trim()
+    : "";
+  const customHeader = (req.headers.get("x-amoter-token") || "").trim();
+  const provided = bearer || customHeader;
+  if (!provided) return false;
+
+  const enc = new TextEncoder();
+  const a = enc.encode(provided);
+  const b = enc.encode(configured);
+  if (a.length !== b.length) return false;
+
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a[i] ^ b[i];
+  }
+  return diff === 0;
+}

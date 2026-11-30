@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
+import { canAccessModule } from "@/lib/seal/vault";
 
 export const TIMELINE_SEAL_COOKIE = "amoter_timeline_seal";
 
@@ -141,6 +142,9 @@ export const SEAL_COOKIE_OPTIONS = {
 };
 
 export async function isTimelineRequestUnsealed(): Promise<boolean> {
+  if (await canAccessModule("timeline")) {
+    return true;
+  }
   const cookieStore = await cookies();
   return verifySealToken(cookieStore.get(TIMELINE_SEAL_COOKIE)?.value);
 }

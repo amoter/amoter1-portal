@@ -2,8 +2,12 @@ import { NextResponse } from "next/server";
 import api from "@neteasecloudmusicapienhanced/api";
 import QRCode from "qrcode";
 import { clearNeteaseCookie, saveNeteaseCookie } from "@/lib/netease";
+import { canAccessModule } from "@/lib/seal/vault";
 
 export async function GET() {
+  if (!(await canAccessModule("sound"))) {
+    return NextResponse.json({ error: "听雪已封印" }, { status: 403 });
+  }
   try {
     const keyRes = await api.login_qr_key({});
     const unikey = (keyRes.body as { data?: { unikey?: string } })?.data?.unikey;
@@ -31,6 +35,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  if (!(await canAccessModule("sound"))) {
+    return NextResponse.json({ error: "听雪已封印" }, { status: 403 });
+  }
   try {
     const { key } = (await request.json().catch(() => ({}))) as { key?: string };
     if (!key) {
@@ -69,6 +76,9 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE() {
+  if (!(await canAccessModule("sound"))) {
+    return NextResponse.json({ error: "听雪已封印" }, { status: 403 });
+  }
   await clearNeteaseCookie();
   return NextResponse.json({ ok: true });
 }

@@ -1,5 +1,9 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
+import {
+  SESSION_COOKIE,
+  verifyApiMemoryToken,
+  verifySessionToken,
+} from "@/lib/auth";
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -14,6 +18,17 @@ export async function proxy(request: NextRequest) {
 
   // 登录、退出、找回密码接口及安卓安装包放行
   if (pathname.startsWith("/api/auth/") || pathname === "/amoter.apk") {
+    return NextResponse.next();
+  }
+
+  // 允许携带有效 AI_MEMORY_TOKEN 的 AGY 客户端直接读写待办与藏书知识库接口
+  if (
+    (pathname === "/api/todo" ||
+      pathname.startsWith("/api/todo/") ||
+      pathname === "/api/kb" ||
+      pathname.startsWith("/api/kb/")) &&
+    verifyApiMemoryToken(request)
+  ) {
     return NextResponse.next();
   }
 

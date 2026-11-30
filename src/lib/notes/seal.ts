@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
+import { canAccessModule } from "@/lib/seal/vault";
 
 export {
   SEAL_COOKIE_OPTIONS,
@@ -74,6 +75,9 @@ export function verifyNotesSealToken(token: string | undefined | null): boolean 
 }
 
 export async function isNotesRequestUnsealed(): Promise<boolean> {
+  if (await canAccessModule("notes")) {
+    return true;
+  }
   const cookieStore = await cookies();
   return verifyNotesSealToken(cookieStore.get(NOTES_SEAL_COOKIE)?.value);
 }
