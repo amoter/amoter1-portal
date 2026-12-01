@@ -62,8 +62,8 @@ function getRadii(w: number, h: number) {
     cy: h / 2,
     rOuter,
     rInner,
-    rPointer: 50,
-    hubRadius: 37,
+    rPointer: 53,
+    hubRadius: 41,
     openRadius: 41,
     sealedRadius: 32,
     isCompact,
@@ -657,15 +657,10 @@ export function SealVaultView({
             onClick={() => void toggleAllCascade()}
             title="点击（或按数字键 0）全部封印 / 全部解封"
             aria-label={openCount === 0 ? "全部解封" : "全部封印"}
-            className="orbital-hub-btn text-safe-zone z-20 flex h-[56px] w-[56px] cursor-pointer flex-col items-center justify-center rounded-full border bg-(--bg-paper) sm:h-[74px] sm:w-[74px]"
-            style={{
-              borderColor:
-                openCount === 0 ? "var(--orbital-seal)" : "var(--line-subtle)",
-              boxShadow:
-                openCount === 0 ? "0 0 24px var(--orbital-glow)" : "none",
-            }}
+            className="orbital-hub-btn text-safe-zone z-20 flex h-[58px] w-[58px] cursor-pointer flex-col items-center justify-center rounded-full border border-(--orbital-seal) bg-(--bg-paper) sm:h-[82px] sm:w-[82px]"
+            style={{ boxShadow: "0 0 28px var(--orbital-glow)" }}
           >
-            <span className="font-serif-cn text-[17px] leading-none text-(--orbital-seal) sm:text-[22px]">
+            <span className="font-serif-cn text-[18px] leading-none text-(--orbital-seal) sm:text-[24px]">
               {openCount === 0 ? "启" : "封"}
             </span>
             <span className="mt-0.5 font-serif-cn text-[11px] tracking-[0.1em] text-(--fg-muted) sm:mt-1 sm:text-xs">
