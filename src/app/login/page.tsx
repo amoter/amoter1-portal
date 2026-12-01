@@ -148,10 +148,13 @@ function LoginGateContent() {
       });
       const payload = (await res.json().catch(() => null)) as {
         error?: string;
+        message?: string;
       } | null;
 
       if (!res.ok) {
-        setError(payload?.error || "登录失败，请检查账号或密钥。");
+        setError(
+          payload?.error || payload?.message || "登录失败，请检查账号或密钥。"
+        );
         setShakeKey((k) => k + 1);
         setSubmitting(false);
         return;

@@ -580,23 +580,29 @@ html[data-theme="night"] .login-celestial-moon {
   transform: rotate(-12deg) scale(1);
 }
 
-/* ==================== 封印页「璇玑封盘」动效 ==================== */
+/* ==================== 封印页「璇玑封盘」动效（极简素敛版） ==================== */
 .orbital-stage {
   --orbital-node-open: #fbfaf7;
-  --orbital-node-sealed: #efeae0;
+  --orbital-node-sealed: rgba(240, 236, 229, 0.82);
+  --orbital-open-border: rgba(28, 27, 25, 0.72);
   --orbital-seal: #a8382b;
-  --orbital-glow: rgba(168, 56, 43, 0.12);
+  --orbital-seal-dash: rgba(168, 56, 43, 0.52);
+  --orbital-glow: rgba(168, 56, 43, 0.1);
 }
 
 html[data-theme="night"] .orbital-stage {
-  --orbital-node-open: #1f222a;
-  --orbital-node-sealed: #191b22;
+  --orbital-node-open: #20232b;
+  --orbital-node-sealed: rgba(24, 25, 29, 0.86);
+  --orbital-open-border: rgba(234, 230, 223, 0.64);
   --orbital-seal: #cc4e40;
-  --orbital-glow: rgba(204, 78, 64, 0.18);
+  --orbital-seal-dash: rgba(204, 78, 64, 0.56);
+  --orbital-glow: rgba(204, 78, 64, 0.15);
 }
 
 .orbital-node {
   position: absolute;
+  left: 50%;
+  top: 50%;
   transform: translate(-50%, -50%);
   outline: none;
   user-select: none;
@@ -604,50 +610,46 @@ html[data-theme="night"] .orbital-stage {
 }
 
 .orbital-node-disc {
+  width: 64px;
+  height: 64px;
+  background: var(--orbital-node-open);
+  border: 1px solid var(--orbital-open-border);
+  box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.22);
   transition:
-    background-color 0.4s ease,
-    border-color 0.4s ease,
-    box-shadow 0.45s ease,
-    transform 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+    width 0.38s cubic-bezier(0.19, 1, 0.22, 1),
+    height 0.38s cubic-bezier(0.19, 1, 0.22, 1),
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    transform 0.28s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.orbital-node[data-sealed="true"] .orbital-node-disc {
+  width: 50px;
+  height: 50px;
+  background: var(--orbital-node-sealed);
+  border: 1px dashed var(--orbital-seal-dash);
+  box-shadow: none;
+}
+
+@media (min-width: 640px) {
+  .orbital-node-disc {
+    width: 82px;
+    height: 82px;
+  }
+
+  .orbital-node[data-sealed="true"] .orbital-node-disc {
+    width: 64px;
+    height: 64px;
+  }
 }
 
 .orbital-node:hover .orbital-node-disc {
-  transform: scale(1.07);
+  transform: scale(1.06);
 }
 
 .orbital-node:active .orbital-node-disc {
-  transform: scale(0.94);
-}
-
-.orbital-corner-seal {
-  position: absolute;
-  right: -2px;
-  bottom: -2px;
-  width: 20px;
-  height: 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 2px;
-  background: var(--orbital-seal);
-  color: var(--bg-paper);
-  font-size: 11px;
-  line-height: 1;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
-  transition:
-    transform 0.38s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.28s ease;
-}
-
-.orbital-node[data-sealed="false"] .orbital-corner-seal {
-  transform: scale(1.45) translate(3px, -3px);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.orbital-node[data-sealed="true"] .orbital-corner-seal {
-  transform: scale(1) translate(0, 0);
-  opacity: 1;
+  transform: scale(0.93);
 }
 
 .orbital-hub-btn {
@@ -657,7 +659,11 @@ html[data-theme="night"] .orbital-stage {
   transform: translate(-50%, -50%);
   outline: none;
   user-select: none;
-  transition: transform 0.35s cubic-bezier(0.19, 1, 0.22, 1);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    transform 0.32s cubic-bezier(0.19, 1, 0.22, 1);
 }
 
 .orbital-hub-btn:hover {
@@ -666,12 +672,4 @@ html[data-theme="night"] .orbital-stage {
 
 .orbital-hub-btn:active {
   transform: translate(-50%, -50%) scale(0.93);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .orbital-node-disc,
-  .orbital-corner-seal,
-  .orbital-hub-btn {
-    transition: none;
-  }
 }

@@ -28,27 +28,33 @@ interface RippleEffect {
   isSeal: boolean;
 }
 
-interface SparkEffect {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  life: number;
-  isSeal: boolean;
-}
-
 function getRadii(w: number, h: number) {
+  const isCompact = w < 560;
   const minSide = Math.min(w, h);
-  const rOuter = Math.max(122, Math.min(218, minSide * 0.4));
-  const rInner = Math.max(90, rOuter * 0.62);
-  const rPointer = w < 640 ? 49 : 54;
-  return { cx: w / 2, cy: h / 2, rOuter, rInner, rPointer };
-}
-
-function shortestDelta(from: number, to: number): number {
-  let d = ((to - from + Math.PI) % (Math.PI * 2)) - Math.PI;
-  if (d < -Math.PI) d += Math.PI * 2;
-  return d;
+  if (isCompact) {
+    const rOuter = Math.max(114, Math.min(132, minSide * 0.365));
+    const rInner = Math.round(rOuter * 0.74);
+    return {
+      cx: w / 2,
+      cy: h / 2,
+      rOuter,
+      rInner,
+      hubRadius: 29,
+      sealedRadius: 26,
+      isCompact,
+    };
+  }
+  const rOuter = Math.max(172, Math.min(206, minSide * 0.39));
+  const rInner = Math.round(rOuter * 0.72);
+  return {
+    cx: w / 2,
+    cy: h / 2,
+    rOuter,
+    rInner,
+    hubRadius: 38,
+    sealedRadius: 33,
+    isCompact,
+  };
 }
 
 export function SealVaultView({
@@ -71,9 +77,6 @@ export function SealVaultView({
 
   const sealStateRef = useRef<SealStateMap>(initialState);
   const themeRef = useRef(theme);
-  const hoveredIndexRef = useRef(-1);
-  const targetNeedleRef = useRef(-Math.PI / 2);
-  const needleRef = useRef(-Math.PI / 2);
 
   const physicsRef = useRef<NodePhysics[]>(
     SITE_MODULES.map((m, i) => ({
@@ -85,7 +88,6 @@ export function SealVaultView({
     })),
   );
   const ripplesRef = useRef<RippleEffect[]>([]);
-  const sparksRef = useRef<SparkEffect[]>([]);
 
   const reqSeqRef = useRef<Partial<Record<SiteModuleKey, number>>>({});
   const allSeqRef = useRef(0);
@@ -114,49 +116,36 @@ export function SealVaultView({
     }, 700);
   }, [router]);
 
-  const spawnEffect = useCallback((x: number, y: number, toSealed: boolean) => {
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
-
-    ripplesRef.current.push({
-      x,
-      y,
-      r: 18,
-      maxR: toSealed ? 96 : 132,
-      alpha: 0.65,
-      isSeal: toSealed,
-    });
-
-    const count = 12;
-    for (let i = 0; i < count; i++) {
-      const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
-      const speed = (toSealed ? -1 : 1) * (1.1 + Math.random() * 1.8);
-      sparksRef.current.push({
-        x: x + Math.cos(a) * (toSealed ? 36 : 16),
-        y: y + Math.sin(a) * (toSealed ? 36 : 16),
-        vx: Math.cos(a) * speed,
-        vy: Math.sin(a) * speed,
-        life: 1,
+  const spawnEffect = useCallback(
+    (x: number, y: number, toSealed: boolean, compact: boolean) => {
+      ripplesRef.current.push({
+        x,
+        y,
+        r: compact ? 18 : 24,
+        maxR: compact ? 54 : 74,
+        alpha: 0.45,
         isSeal: toSealed,
       });
-    }
-  }, []);
+    },
+    [],
+  );
 
   const triggerNodeEffect = useCallback(
     (index: number, toSealed: boolean) => {
       const wrap = wrapRef.current;
       const node = physicsRef.current[index];
       if (!wrap || !node) return;
-      targetNeedleRef.current = node.angle;
       const rect = wrap.getBoundingClientRect();
-      const { cx, cy, rOuter, rInner } = getRadii(rect.width, rect.height);
+      const { cx, cy, rOuter, rInner, isCompact } = getRadii(
+        rect.width,
+        rect.height,
+      );
       const curR = rOuter + (rInner - rOuter) * node.p;
       spawnEffect(
         cx + Math.cos(node.angle) * curR,
         cy + Math.sin(node.angle) * curR,
         toSealed,
+        isCompact,
       );
     },
     [spawnEffect],
@@ -236,7 +225,12 @@ export function SealVaultView({
     const wrap = wrapRef.current;
     if (wrap) {
       const rect = wrap.getBoundingClientRect();
-      spawnEffect(rect.width / 2, rect.height / 2, targetSealed);
+      spawnEffect(
+        rect.width / 2,
+        rect.height / 2,
+        targetSealed,
+        rect.width < 560,
+      );
     }
 
     SITE_MODULES.forEach((mod, idx) => {
@@ -249,7 +243,7 @@ export function SealVaultView({
           });
           triggerNodeEffect(idx, targetSealed);
         }
-      }, idx * 65);
+      }, idx * 60);
       cascadeTimersRef.current.push(timer);
     });
 
@@ -313,10 +307,6 @@ export function SealVaultView({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
     const resize = () => {
       const dpr = window.devicePixelRatio || 1;
       const rect = wrap.getBoundingClientRect();
@@ -330,89 +320,53 @@ export function SealVaultView({
     ro.observe(wrap);
 
     let rafId = 0;
-    let clock = 0;
+    let phase = 0;
 
     const tick = () => {
-      if (!reducedMotion) clock += 0.012;
+      phase += 0.0035;
       const rect = wrap.getBoundingClientRect();
       const w = rect.width;
       const h = rect.height;
-      const { cx, cy, rOuter, rInner, rPointer } = getRadii(w, h);
+      const { cx, cy, rOuter, rInner, hubRadius, sealedRadius } = getRadii(
+        w,
+        h,
+      );
 
       const isNight = themeRef.current === "night";
-      const inkRgb = isNight ? "232, 228, 220" : "38, 35, 31";
+      const inkRgb = isNight ? "234, 230, 223" : "28, 27, 25";
       const sealRgb = isNight ? "204, 78, 64" : "168, 56, 43";
-      const sealHex = isNight ? "#cc4e40" : "#a8382b";
 
       ctx.clearRect(0, 0, w, h);
 
-      ctx.save();
-      ctx.translate(cx, cy);
-
+      // 1. 外显主细圆轨（干净发丝单环）
       ctx.beginPath();
-      ctx.arc(0, 0, rOuter, 0, Math.PI * 2);
+      ctx.arc(cx, cy, rOuter, 0, Math.PI * 2);
       ctx.strokeStyle = `rgba(${inkRgb}, 0.11)`;
       ctx.lineWidth = 1;
       ctx.stroke();
 
+      // 2. 内敛微虚环（极慢速安静旋转）
       ctx.save();
-      ctx.rotate(clock * 0.08);
-      for (let i = 0; i < 60; i++) {
-        const a = (i * Math.PI * 2) / 60;
-        const major = i % 12 === 0;
-        const len = major ? 8 : 4;
-        const r1 = rOuter + 13;
-        const r2 = r1 + len;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
-        ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
-        ctx.strokeStyle = `rgba(${inkRgb}, ${major ? 0.24 : 0.09})`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-      ctx.restore();
-
-      ctx.save();
-      ctx.rotate(-clock * 0.12);
+      ctx.translate(cx, cy);
+      ctx.rotate(-phase);
       ctx.beginPath();
-      ctx.setLineDash([3, 6]);
+      ctx.setLineDash([2.5, 7]);
       ctx.arc(0, 0, rInner, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(${sealRgb}, 0.34)`;
+      ctx.strokeStyle = `rgba(${sealRgb}, 0.22)`;
       ctx.lineWidth = 1;
       ctx.stroke();
       ctx.restore();
 
-      const delta = shortestDelta(needleRef.current, targetNeedleRef.current);
-      needleRef.current += reducedMotion ? delta : delta * 0.12;
-      ctx.beginPath();
-      ctx.arc(0, 0, rPointer, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(${inkRgb}, 0.12)`;
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      const nx = Math.cos(needleRef.current) * rPointer;
-      const ny = Math.sin(needleRef.current) * rPointer;
-      ctx.beginPath();
-      ctx.arc(nx, ny, 3, 0, Math.PI * 2);
-      ctx.fillStyle = sealHex;
-      ctx.fill();
-
-      ctx.restore();
-
+      // 3. 节点物理运动与向心细丝
       const currentMap = sealStateRef.current;
       physicsRef.current.forEach((node) => {
         const targetP = currentMap[node.key] ? 1 : 0;
-        if (reducedMotion) {
+        const force = (targetP - node.p) * 0.12;
+        node.vel = (node.vel + force) * 0.75;
+        node.p += node.vel;
+        if (Math.abs(targetP - node.p) < 0.001 && Math.abs(node.vel) < 0.001) {
           node.p = targetP;
           node.vel = 0;
-        } else {
-          const force = (targetP - node.p) * 0.11;
-          node.vel = (node.vel + force) * 0.76;
-          node.p += node.vel;
-          if (Math.abs(targetP - node.p) < 0.001 && Math.abs(node.vel) < 0.001) {
-            node.p = targetP;
-            node.vel = 0;
-          }
         }
 
         const curR = rOuter + (rInner - rOuter) * node.p;
@@ -425,82 +379,40 @@ export function SealVaultView({
           btn.style.top = `${y}px`;
         }
 
-        if (node.p > 0.25) {
-          const ox = cx + Math.cos(node.angle) * rOuter;
-          const oy = cy + Math.sin(node.angle) * rOuter;
-          ctx.beginPath();
-          ctx.arc(ox, oy, 4.5, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(${inkRgb}, ${0.24 * node.p})`;
-          ctx.lineWidth = 1;
-          ctx.stroke();
-        }
-
-        const openRatio = Math.max(0, 1 - node.p);
-        if (openRatio > 0.02) {
-          const span = 0.28 * openRatio;
-          ctx.beginPath();
-          ctx.arc(cx, cy, rOuter, node.angle - span, node.angle + span);
-          ctx.strokeStyle = `rgba(${inkRgb}, ${0.38 * openRatio})`;
-          ctx.lineWidth = 1.6;
-          ctx.stroke();
-        }
-
-        ctx.beginPath();
-        ctx.moveTo(
-          cx + Math.cos(node.angle) * rPointer,
-          cy + Math.sin(node.angle) * rPointer,
-        );
-        ctx.lineTo(
-          cx + Math.cos(node.angle) * rOuter,
-          cy + Math.sin(node.angle) * rOuter,
-        );
-        ctx.strokeStyle = `rgba(${inkRgb}, ${hoveredIndexRef.current === node.index ? 0.26 : 0.09})`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        if (node.p > 0.02) {
-          ctx.beginPath();
-          ctx.moveTo(
-            cx + Math.cos(node.angle) * 43,
-            cy + Math.sin(node.angle) * 43,
-          );
-          ctx.lineTo(x, y);
-          ctx.strokeStyle = `rgba(${sealRgb}, ${0.62 * node.p})`;
-          ctx.lineWidth = 1.4;
-          ctx.stroke();
+        if (node.p > 0.05) {
+          const rStart = hubRadius + 2;
+          const rEnd = Math.max(rStart, curR - sealedRadius - 2);
+          if (rEnd > rStart) {
+            ctx.beginPath();
+            ctx.moveTo(
+              cx + Math.cos(node.angle) * rStart,
+              cy + Math.sin(node.angle) * rStart,
+            );
+            ctx.lineTo(
+              cx + Math.cos(node.angle) * rEnd,
+              cy + Math.sin(node.angle) * rEnd,
+            );
+            ctx.strokeStyle = `rgba(${sealRgb}, ${0.28 * node.p})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
         }
       });
 
+      // 4. 点击时的单圈极简水波
       const ripples = ripplesRef.current;
       for (let i = ripples.length - 1; i >= 0; i--) {
         const rp = ripples[i];
-        rp.r += (rp.maxR - rp.r) * 0.11;
-        rp.alpha *= 0.92;
+        rp.r += (rp.maxR - rp.r) * 0.14;
+        rp.alpha *= 0.9;
         ctx.beginPath();
         ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
         ctx.strokeStyle = rp.isSeal
           ? `rgba(${sealRgb}, ${rp.alpha})`
-          : `rgba(${inkRgb}, ${rp.alpha * 0.7})`;
-        ctx.lineWidth = 1.2;
+          : `rgba(${inkRgb}, ${rp.alpha * 0.6})`;
+        ctx.lineWidth = 1;
         ctx.stroke();
-        if (rp.alpha < 0.015) ripples.splice(i, 1);
-      }
-
-      const sparks = sparksRef.current;
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const sp = sparks[i];
-        sp.x += sp.vx;
-        sp.y += sp.vy;
-        sp.vx *= 0.95;
-        sp.vy *= 0.95;
-        sp.life *= 0.92;
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y, 1.6, 0, Math.PI * 2);
-        ctx.fillStyle = sp.isSeal
-          ? `rgba(${sealRgb}, ${sp.life})`
-          : `rgba(${inkRgb}, ${sp.life * 0.75})`;
-        ctx.fill();
-        if (sp.life < 0.03) sparks.splice(i, 1);
+        if (rp.alpha < 0.02) ripples.splice(i, 1);
       }
 
       rafId = window.requestAnimationFrame(tick);
@@ -545,7 +457,7 @@ export function SealVaultView({
 
         <div
           ref={wrapRef}
-          className="relative mx-auto h-[430px] w-full max-w-[740px] select-none sm:h-[520px]"
+          className="relative -mx-4 h-[370px] w-[calc(100%+2rem)] max-w-[700px] select-none sm:mx-auto sm:h-[500px] sm:w-full"
         >
           <canvas
             ref={canvasRef}
@@ -557,13 +469,18 @@ export function SealVaultView({
             onClick={() => void toggleAllCascade()}
             title="点击（或按数字键 0）全部封印 / 全部解封"
             aria-label={openCount === 0 ? "全部解封" : "全部封印"}
-            className="orbital-hub-btn text-safe-zone z-20 flex h-[78px] w-[78px] cursor-pointer flex-col items-center justify-center rounded-full border border-(--orbital-seal) bg-(--bg-paper) sm:h-[86px] sm:w-[86px]"
-            style={{ boxShadow: "0 0 28px var(--orbital-glow)" }}
+            className="orbital-hub-btn text-safe-zone z-20 flex h-[56px] w-[56px] cursor-pointer flex-col items-center justify-center rounded-full border bg-(--bg-paper) sm:h-[74px] sm:w-[74px]"
+            style={{
+              borderColor:
+                openCount === 0 ? "var(--orbital-seal)" : "var(--line-subtle)",
+              boxShadow:
+                openCount === 0 ? "0 0 24px var(--orbital-glow)" : "none",
+            }}
           >
-            <span className="font-serif-cn text-[24px] leading-none text-(--orbital-seal)">
+            <span className="font-serif-cn text-[17px] leading-none text-(--orbital-seal) sm:text-[22px]">
               {openCount === 0 ? "启" : "封"}
             </span>
-            <span className="mt-1 font-serif-cn text-xs tracking-[0.14em] text-(--fg-muted)">
+            <span className="mt-0.5 font-serif-cn text-[11px] tracking-[0.1em] text-(--fg-muted) sm:mt-1 sm:text-xs">
               {openCount === 0 ? "皆封" : `${openCount} 显`}
             </span>
           </button>
@@ -582,56 +499,27 @@ export function SealVaultView({
                   data-sealed={isSealed ? "true" : "false"}
                   aria-pressed={!isSealed}
                   aria-label={`${no} ${mod.title}：当前${isSealed ? "已封印，点击解封" : "已解封，点击封印"}`}
-                  onMouseEnter={() => {
-                    hoveredIndexRef.current = idx;
-                    targetNeedleRef.current = physicsRef.current[idx].angle;
-                  }}
-                  onMouseLeave={() => {
-                    if (hoveredIndexRef.current === idx) {
-                      hoveredIndexRef.current = -1;
-                    }
-                  }}
                   onClick={() => void toggleModule(idx)}
                   className="orbital-node pointer-events-auto cursor-pointer"
-                  style={{ left: "50%", top: "50%" }}
                 >
-                  <div
-                    className="orbital-node-disc text-safe-zone relative flex h-[78px] w-[78px] flex-col items-center justify-center rounded-full border sm:h-[86px] sm:w-[86px]"
-                    style={
-                      isSealed
-                        ? {
-                            background: "var(--orbital-node-sealed)",
-                            borderColor: "var(--orbital-seal)",
-                            boxShadow: "none",
-                          }
-                        : {
-                            background: "var(--orbital-node-open)",
-                            borderColor: "var(--fg-ink)",
-                            boxShadow: "0 8px 24px -12px rgba(0,0,0,0.22)",
-                          }
-                    }
-                  >
+                  <div className="orbital-node-disc text-safe-zone relative flex flex-col items-center justify-center rounded-full">
                     <span
-                      className="pl-[0.2em] font-serif-cn text-xs tracking-[0.2em] transition-colors duration-300"
-                      style={{
-                        color: isSealed
-                          ? "var(--fg-muted)"
-                          : "var(--orbital-seal)",
-                      }}
+                      className={`font-serif-cn leading-none transition-all duration-300 ${
+                        isSealed
+                          ? "text-[10px] tracking-normal text-(--orbital-seal) opacity-85 sm:text-[11px]"
+                          : "pl-[0.18em] text-[11px] tracking-[0.18em] text-(--orbital-seal) sm:text-xs"
+                      }`}
                     >
-                      {no}
+                      {isSealed ? "封" : no}
                     </span>
                     <span
-                      className="mt-1 pl-[0.12em] font-serif-cn text-[15px] tracking-[0.12em] text-(--fg-ink) transition-opacity duration-300 sm:text-[16px]"
-                      style={{ opacity: isSealed ? 0.55 : 1 }}
+                      className={`mt-1 pl-[0.08em] font-serif-cn leading-none tracking-[0.08em] text-(--fg-ink) transition-all duration-300 ${
+                        isSealed
+                          ? "text-[11px] opacity-46 sm:text-[13px]"
+                          : "text-[13px] opacity-100 sm:text-[15px]"
+                      }`}
                     >
                       {mod.title}
-                    </span>
-                    <span
-                      className="orbital-corner-seal font-serif-cn"
-                      aria-hidden="true"
-                    >
-                      封
                     </span>
                   </div>
                 </button>

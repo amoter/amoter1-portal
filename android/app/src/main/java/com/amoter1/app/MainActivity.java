@@ -1,14 +1,20 @@
 package com.amoter1.app;
 
 import android.annotation.SuppressLint;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -17,6 +23,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import androidx.appcompat.app.AppCompatActivity;
 
 public class MainActivity extends AppCompatActivity {
@@ -25,14 +32,15 @@ public class MainActivity extends AppCompatActivity {
     private static final int COLOR_DAY = Color.parseColor("#F5F3EF");
     private static final int COLOR_NIGHT = Color.parseColor("#18191D");
 
+    private FrameLayout rootLayout;
     private WebView webView;
+    private SplashOverlayView splashView;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Edge-to-edge layout & cutout for iQOO Neo 8 Pro
         Window window = getWindow();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             WindowManager.LayoutParams lp = window.getAttributes();
@@ -43,8 +51,18 @@ public class MainActivity extends AppCompatActivity {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         boolean initialNight = "night".equals(prefs.getString(KEY_THEME, "day"));
 
+        rootLayout = new FrameLayout(this);
         webView = new WebView(this);
-        setContentView(webView);
+        splashView = new SplashOverlayView(this, initialNight);
+
+        FrameLayout.LayoutParams matchParent = new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        );
+        rootLayout.addView(webView, matchParent);
+        rootLayout.addView(splashView, matchParent);
+
+        setContentView(rootLayout);
         applySystemBarsTheme(initialNight);
 
         WebSettings s = webView.getSettings();
@@ -79,8 +97,15 @@ public class MainActivity extends AppCompatActivity {
             }
 
             @Override
+            public void onPageCommitVisible(WebView view, String url) {
+                super.onPageCommitVisible(view, url);
+                markSplashReady();
+            }
+
+            @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
+                markSplashReady();
                 view.evaluateJavascript(
                     "(function(){try{return localStorage.getItem('amoter_theme')||(document.documentElement.dataset.theme==='night'?'night':'day');}catch(e){return 'day';}})()",
                     value -> {
@@ -94,6 +119,12 @@ public class MainActivity extends AppCompatActivity {
 
         String shareUrl = buildShareUrlFromIntent(getIntent());
         webView.loadUrl(shareUrl != null ? shareUrl : "https://amoter1.com");
+    }
+
+    private void markSplashReady() {
+        if (splashView != null) {
+            splashView.notifyPageReady();
+        }
     }
 
     @Override
@@ -156,6 +187,9 @@ public class MainActivity extends AppCompatActivity {
         if (webView != null) {
             webView.setBackgroundColor(bgColor);
         }
+        if (splashView != null) {
+            splashView.setNightMode(isNight);
+        }
     }
 
     private class AmoterBridge {
@@ -174,5 +208,133 @@ public class MainActivity extends AppCompatActivity {
             return true;
         }
         return super.onKeyDown(keyCode, event);
+    }
+
+    /**
+     * 原生「05 · 断环星点（A 寻轨归位）」启动遮罩层：
+     * 遮挡 WebView 首屏加载空白，归位完成且页面就绪后丝滑淡出销毁。
+     */
+    private final class SplashOverlayView extends View {
+        private static final long INTRO_MS = 720L;
+        private static final long MIN_HOLD_MS = 820L;
+        private static final long MAX_WAIT_MS = 3200L;
+        private static final long FADE_MS = 260L;
+
+        private static final int RING_DAY = Color.parseColor("#171717");
+        private static final int RING_NIGHT = Color.parseColor("#ECEAE4");
+        private static final int DOT_ORANGE = Color.parseColor("#E04836");
+
+        private final Paint ringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint collarPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF ringOval = new RectF();
+
+        private final long startMs;
+        private long fadeStartMs = -1L;
+        private boolean pageReady = false;
+        private boolean detached = false;
+        private boolean nightMode;
+
+        SplashOverlayView(Context context, boolean initialNight) {
+            super(context);
+            this.nightMode = initialNight;
+            this.startMs = SystemClock.uptimeMillis();
+            setLayerType(LAYER_TYPE_HARDWARE, null);
+
+            ringPaint.setStyle(Paint.Style.STROKE);
+            ringPaint.setStrokeWidth(5.4f);
+            ringPaint.setStrokeCap(Paint.Cap.ROUND);
+
+            collarPaint.setStyle(Paint.Style.FILL);
+
+            dotPaint.setStyle(Paint.Style.FILL);
+            dotPaint.setColor(DOT_ORANGE);
+        }
+
+        void setNightMode(boolean night) {
+            if (this.nightMode != night) {
+                this.nightMode = night;
+                invalidate();
+            }
+        }
+
+        void notifyPageReady() {
+            this.pageReady = true;
+            postInvalidateOnAnimation();
+        }
+
+        private void detachSelf() {
+            if (detached) return;
+            detached = true;
+            if (rootLayout != null) {
+                rootLayout.removeView(this);
+            }
+            splashView = null;
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            if (detached) return;
+
+            long now = SystemClock.uptimeMillis();
+            long elapsed = Math.max(0L, now - startMs);
+
+            if (fadeStartMs < 0L && ((pageReady && elapsed >= MIN_HOLD_MS) || elapsed >= MAX_WAIT_MS)) {
+                fadeStartMs = now;
+            }
+
+            float fp = fadeStartMs >= 0L ? Math.min(1f, (now - fadeStartMs) / (float) FADE_MS) : 0f;
+            if (fp >= 1f) {
+                post(this::detachSelf);
+                return;
+            }
+
+            if (fp > 0f) {
+                setAlpha(1f - fp);
+            }
+
+            int bg = nightMode ? COLOR_NIGHT : COLOR_DAY;
+            canvas.drawColor(bg);
+
+            ringPaint.setColor(nightMode ? RING_NIGHT : RING_DAY);
+            collarPaint.setColor(bg);
+
+            float p = Math.min(1f, elapsed / (float) INTRO_MS);
+            float inv = 1f - p;
+            float e = 1f - (inv * inv * inv * inv); // easeOutQuart
+
+            float density = getResources().getDisplayMetrics().density;
+            float unit = (84f * density) / 120f;
+            float zoom = (0.92f + 0.08f * e) * (1f + 0.05f * fp);
+
+            canvas.save();
+            canvas.translate(getWidth() * 0.5f, getHeight() * 0.5f);
+            canvas.scale(unit * zoom, unit * zoom);
+            canvas.translate(-60f, -60f);
+
+            ringOval.set(58f - 22.5f, 62f - 22.5f, 58f + 22.5f, 62f + 22.5f);
+            canvas.drawArc(ringOval, -45f, 360f * e, false, ringPaint);
+
+            float deg;
+            if (elapsed <= INTRO_MS) {
+                deg = 195f - 240f * e;
+            } else if (!pageReady && fadeStartMs < 0L) {
+                float extraSec = (elapsed - INTRO_MS) / 1000f;
+                deg = -45f + extraSec * 160f;
+            } else {
+                deg = -45f;
+            }
+
+            double rad = Math.toRadians(deg);
+            float sx = 58f + 22.5f * (float) Math.cos(rad);
+            float sy = 62f + 22.5f * (float) Math.sin(rad);
+            float collarR = 10.4f * Math.min(1f, p * 1.4f);
+
+            canvas.drawCircle(sx, sy, collarR, collarPaint);
+            canvas.drawCircle(sx, sy, 6.4f, dotPaint);
+
+            canvas.restore();
+            postInvalidateOnAnimation();
+        }
     }
 }

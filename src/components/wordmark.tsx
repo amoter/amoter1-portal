@@ -1,31 +1,19 @@
 import Link from "next/link";
 
-/** 网站标志：朱红几何 a（C2 方案） */
+/** 网站标志：极简断环星点（05 白底橙点同款矢量标志，圆环自适应昼夜墨色） */
 export function RippleMark({ className = "" }: { className?: string }) {
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 96 96"
+      viewBox="14 20 86 86"
       fill="none"
       className={className}
     >
-      <circle
-        cx="43"
-        cy="52"
-        r="17"
-        fill="none"
-        stroke="#a8382b"
-        strokeWidth="9"
+      <path
+        d="M 81.58 53.12 A 25.2 25.2 0 1 1 66.88 38.42 A 10.4 10.4 0 0 0 63.94 43.11 A 19.8 19.8 0 1 0 76.89 56.06 A 10.4 10.4 0 0 0 81.58 53.12 Z"
+        fill="currentColor"
       />
-      <rect
-        x="56.5"
-        y="29"
-        width="9"
-        height="40"
-        rx="4.5"
-        fill="#a8382b"
-      />
-      <circle cx="43" cy="52" r="5" fill="#a8382b" />
+      <circle cx="73.91" cy="46.09" r="6.6" fill="#E04836" />
     </svg>
   );
 }
