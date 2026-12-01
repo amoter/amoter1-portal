@@ -28,6 +28,15 @@ interface RippleEffect {
   isSeal: boolean;
 }
 
+interface SparkEffect {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  isSeal: boolean;
+}
+
 function getRadii(w: number, h: number) {
   const isCompact = w < 560;
   const minSide = Math.min(w, h);
@@ -39,22 +48,32 @@ function getRadii(w: number, h: number) {
       cy: h / 2,
       rOuter,
       rInner,
+      rPointer: 36,
       hubRadius: 29,
-      sealedRadius: 26,
+      openRadius: 32,
+      sealedRadius: 25,
       isCompact,
     };
   }
-  const rOuter = Math.max(172, Math.min(206, minSide * 0.39));
-  const rInner = Math.round(rOuter * 0.72);
+  const rOuter = Math.max(176, Math.min(208, minSide * 0.385));
+  const rInner = Math.round(rOuter * 0.68);
   return {
     cx: w / 2,
     cy: h / 2,
     rOuter,
     rInner,
-    hubRadius: 38,
-    sealedRadius: 33,
+    rPointer: 50,
+    hubRadius: 37,
+    openRadius: 41,
+    sealedRadius: 32,
     isCompact,
   };
+}
+
+function shortestDelta(from: number, to: number): number {
+  let d = ((to - from + Math.PI) % (Math.PI * 2)) - Math.PI;
+  if (d < -Math.PI) d += Math.PI * 2;
+  return d;
 }
 
 export function SealVaultView({
@@ -77,6 +96,9 @@ export function SealVaultView({
 
   const sealStateRef = useRef<SealStateMap>(initialState);
   const themeRef = useRef(theme);
+  const hoveredIndexRef = useRef(-1);
+  const targetNeedleRef = useRef(-Math.PI / 2);
+  const needleRef = useRef(-Math.PI / 2);
 
   const physicsRef = useRef<NodePhysics[]>(
     SITE_MODULES.map((m, i) => ({
@@ -88,6 +110,7 @@ export function SealVaultView({
     })),
   );
   const ripplesRef = useRef<RippleEffect[]>([]);
+  const sparksRef = useRef<SparkEffect[]>([]);
 
   const reqSeqRef = useRef<Partial<Record<SiteModuleKey, number>>>({});
   const allSeqRef = useRef(0);
@@ -118,14 +141,41 @@ export function SealVaultView({
 
   const spawnEffect = useCallback(
     (x: number, y: number, toSealed: boolean, compact: boolean) => {
-      ripplesRef.current.push({
-        x,
-        y,
-        r: compact ? 18 : 24,
-        maxR: compact ? 54 : 74,
-        alpha: 0.45,
-        isSeal: toSealed,
-      });
+      ripplesRef.current.push(
+        compact
+          ? {
+              x,
+              y,
+              r: 18,
+              maxR: 54,
+              alpha: 0.45,
+              isSeal: toSealed,
+            }
+          : {
+              x,
+              y,
+              r: 22,
+              maxR: toSealed ? 96 : 128,
+              alpha: 0.62,
+              isSeal: toSealed,
+            },
+      );
+
+      if (!compact) {
+        const count = 12;
+        for (let i = 0; i < count; i++) {
+          const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+          const speed = (toSealed ? -1 : 1) * (1.1 + Math.random() * 1.8);
+          sparksRef.current.push({
+            x: x + Math.cos(a) * (toSealed ? 36 : 16),
+            y: y + Math.sin(a) * (toSealed ? 36 : 16),
+            vx: Math.cos(a) * speed,
+            vy: Math.sin(a) * speed,
+            life: 1,
+            isSeal: toSealed,
+          });
+        }
+      }
     },
     [],
   );
@@ -135,6 +185,7 @@ export function SealVaultView({
       const wrap = wrapRef.current;
       const node = physicsRef.current[index];
       if (!wrap || !node) return;
+      targetNeedleRef.current = node.angle;
       const rect = wrap.getBoundingClientRect();
       const { cx, cy, rOuter, rInner, isCompact } = getRadii(
         rect.width,
@@ -320,44 +371,102 @@ export function SealVaultView({
     ro.observe(wrap);
 
     let rafId = 0;
-    let phase = 0;
+    let clock = 0;
 
     const tick = () => {
-      phase += 0.0035;
+      clock += 0.012;
       const rect = wrap.getBoundingClientRect();
       const w = rect.width;
       const h = rect.height;
-      const { cx, cy, rOuter, rInner, hubRadius, sealedRadius } = getRadii(
-        w,
-        h,
-      );
+      const {
+        cx,
+        cy,
+        rOuter,
+        rInner,
+        rPointer,
+        hubRadius,
+        openRadius,
+        sealedRadius,
+        isCompact,
+      } = getRadii(w, h);
 
       const isNight = themeRef.current === "night";
       const inkRgb = isNight ? "234, 230, 223" : "28, 27, 25";
       const sealRgb = isNight ? "204, 78, 64" : "168, 56, 43";
+      const sealHex = isNight ? "#cc4e40" : "#a8382b";
 
       ctx.clearRect(0, 0, w, h);
 
-      // 1. 外显主细圆轨（干净发丝单环）
+      // 1. 外显主细圆轨
       ctx.beginPath();
       ctx.arc(cx, cy, rOuter, 0, Math.PI * 2);
       ctx.strokeStyle = `rgba(${inkRgb}, 0.11)`;
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      // 2. 内敛微虚环（极慢速安静旋转）
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(-phase);
-      ctx.beginPath();
-      ctx.setLineDash([2.5, 7]);
-      ctx.arc(0, 0, rInner, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(${sealRgb}, 0.22)`;
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      ctx.restore();
+      if (!isCompact) {
+        // 电脑端：外圈 60 道旋转星盘刻度 + 清晰旋转内环 + 鼠标追随指针珠
+        ctx.save();
+        ctx.translate(cx, cy);
 
-      // 3. 节点物理运动与向心细丝
+        ctx.save();
+        ctx.rotate(clock * 0.08);
+        for (let i = 0; i < 60; i++) {
+          const a = (i * Math.PI * 2) / 60;
+          const major = i % 12 === 0;
+          const len = major ? 9 : 4;
+          const r1 = rOuter + 14;
+          const r2 = r1 + len;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+          ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+          ctx.strokeStyle = `rgba(${inkRgb}, ${major ? 0.25 : 0.1})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.rotate(-clock * 0.12);
+        ctx.beginPath();
+        ctx.setLineDash([3, 6]);
+        ctx.arc(0, 0, rInner, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(${sealRgb}, 0.35)`;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+        ctx.restore();
+
+        const delta = shortestDelta(needleRef.current, targetNeedleRef.current);
+        needleRef.current += delta * 0.12;
+        ctx.beginPath();
+        ctx.arc(0, 0, rPointer, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(${inkRgb}, 0.13)`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        const nx = Math.cos(needleRef.current) * rPointer;
+        const ny = Math.sin(needleRef.current) * rPointer;
+        ctx.beginPath();
+        ctx.arc(nx, ny, 3, 0, Math.PI * 2);
+        ctx.fillStyle = sealHex;
+        ctx.fill();
+
+        ctx.restore();
+      } else {
+        // 手机端：仅保留一圈极轻柔慢转内虚环
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-clock * 0.3);
+        ctx.beginPath();
+        ctx.setLineDash([2.5, 7]);
+        ctx.arc(0, 0, rInner, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(${sealRgb}, 0.22)`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 2. 节点物理运动与连接细丝
       const currentMap = sealStateRef.current;
       physicsRef.current.forEach((node) => {
         const targetP = currentMap[node.key] ? 1 : 0;
@@ -379,9 +488,70 @@ export function SealVaultView({
           btn.style.top = `${y}px`;
         }
 
-        if (node.p > 0.05) {
+        const curDiscR = openRadius + (sealedRadius - openRadius) * node.p;
+
+        if (!isCompact) {
+          if (node.p > 0.25) {
+            const ox = cx + Math.cos(node.angle) * rOuter;
+            const oy = cy + Math.sin(node.angle) * rOuter;
+            ctx.beginPath();
+            ctx.arc(ox, oy, 4, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(${inkRgb}, ${0.22 * node.p})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+
+          const openRatio = Math.max(0, 1 - node.p);
+          if (openRatio > 0.02) {
+            const span = 0.26 * openRatio;
+            ctx.beginPath();
+            ctx.arc(cx, cy, rOuter, node.angle - span, node.angle + span);
+            ctx.strokeStyle = `rgba(${inkRgb}, ${0.36 * openRatio})`;
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+          }
+
+          // 径向细线分两段裁剪在圆盘外缘，绝不穿透半透明素敛圆盘内部
+          const cosA = Math.cos(node.angle);
+          const sinA = Math.sin(node.angle);
+          const spokeColor = `rgba(${inkRgb}, ${hoveredIndexRef.current === node.index ? 0.28 : 0.09})`;
+
+          const innerEnd = Math.max(rPointer, curR - curDiscR - 3);
+          if (innerEnd > rPointer) {
+            ctx.beginPath();
+            ctx.moveTo(cx + cosA * rPointer, cy + sinA * rPointer);
+            ctx.lineTo(cx + cosA * innerEnd, cy + sinA * innerEnd);
+            ctx.strokeStyle = spokeColor;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+
+          const outerStart = curR + curDiscR + 3;
+          const outerEnd = rOuter - 5;
+          if (outerStart < outerEnd) {
+            ctx.beginPath();
+            ctx.moveTo(cx + cosA * outerStart, cy + sinA * outerStart);
+            ctx.lineTo(cx + cosA * outerEnd, cy + sinA * outerEnd);
+            ctx.strokeStyle = spokeColor;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+
+          if (node.p > 0.03) {
+            const tStart = hubRadius + 2;
+            const tEnd = Math.max(tStart, curR - curDiscR - 2);
+            if (tEnd > tStart) {
+              ctx.beginPath();
+              ctx.moveTo(cx + cosA * tStart, cy + sinA * tStart);
+              ctx.lineTo(cx + cosA * tEnd, cy + sinA * tEnd);
+              ctx.strokeStyle = `rgba(${sealRgb}, ${0.58 * node.p})`;
+              ctx.lineWidth = 1.3;
+              ctx.stroke();
+            }
+          }
+        } else if (node.p > 0.05) {
           const rStart = hubRadius + 2;
-          const rEnd = Math.max(rStart, curR - sealedRadius - 2);
+          const rEnd = Math.max(rStart, curR - curDiscR - 2);
           if (rEnd > rStart) {
             ctx.beginPath();
             ctx.moveTo(
@@ -399,20 +569,38 @@ export function SealVaultView({
         }
       });
 
-      // 4. 点击时的单圈极简水波
+      // 3. 点击水波
       const ripples = ripplesRef.current;
       for (let i = ripples.length - 1; i >= 0; i--) {
         const rp = ripples[i];
-        rp.r += (rp.maxR - rp.r) * 0.14;
-        rp.alpha *= 0.9;
+        rp.r += (rp.maxR - rp.r) * (isCompact ? 0.14 : 0.11);
+        rp.alpha *= isCompact ? 0.9 : 0.92;
         ctx.beginPath();
         ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
         ctx.strokeStyle = rp.isSeal
           ? `rgba(${sealRgb}, ${rp.alpha})`
-          : `rgba(${inkRgb}, ${rp.alpha * 0.6})`;
-        ctx.lineWidth = 1;
+          : `rgba(${inkRgb}, ${rp.alpha * 0.65})`;
+        ctx.lineWidth = isCompact ? 1 : 1.2;
         ctx.stroke();
         if (rp.alpha < 0.02) ripples.splice(i, 1);
+      }
+
+      // 4. 电脑端星尘粒子
+      const sparks = sparksRef.current;
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vx *= 0.95;
+        sp.vy *= 0.95;
+        sp.life *= 0.92;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 1.6, 0, Math.PI * 2);
+        ctx.fillStyle = sp.isSeal
+          ? `rgba(${sealRgb}, ${sp.life})`
+          : `rgba(${inkRgb}, ${sp.life * 0.75})`;
+        ctx.fill();
+        if (sp.life < 0.03) sparks.splice(i, 1);
       }
 
       rafId = window.requestAnimationFrame(tick);
@@ -457,7 +645,7 @@ export function SealVaultView({
 
         <div
           ref={wrapRef}
-          className="relative -mx-4 h-[370px] w-[calc(100%+2rem)] max-w-[700px] select-none sm:mx-auto sm:h-[500px] sm:w-full"
+          className="relative -mx-4 h-[370px] w-[calc(100%+2rem)] max-w-[720px] select-none sm:mx-auto sm:h-[520px] sm:w-full"
         >
           <canvas
             ref={canvasRef}
@@ -499,6 +687,15 @@ export function SealVaultView({
                   data-sealed={isSealed ? "true" : "false"}
                   aria-pressed={!isSealed}
                   aria-label={`${no} ${mod.title}：当前${isSealed ? "已封印，点击解封" : "已解封，点击封印"}`}
+                  onMouseEnter={() => {
+                    hoveredIndexRef.current = idx;
+                    targetNeedleRef.current = physicsRef.current[idx].angle;
+                  }}
+                  onMouseLeave={() => {
+                    if (hoveredIndexRef.current === idx) {
+                      hoveredIndexRef.current = -1;
+                    }
+                  }}
                   onClick={() => void toggleModule(idx)}
                   className="orbital-node pointer-events-auto cursor-pointer"
                 >

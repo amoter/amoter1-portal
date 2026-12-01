@@ -148,7 +148,7 @@ function LoginGateContent() {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [closeGate, isOpen, openGate]);
+  }, [closeGate, isDirectMode, isOpen, openGate]);
 
   async function handleLogin(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -293,7 +293,6 @@ function LoginGateContent() {
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@example.com"
                     className="w-full select-text bg-transparent py-2 font-serif-cn text-[15px] tracking-wide text-(--fg-ink) placeholder:text-(--fg-muted)/45 focus:outline-none"
                   />
                 </div>
@@ -316,7 +315,6 @@ function LoginGateContent() {
                       autoComplete="current-password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
                       className="w-full select-text bg-transparent py-2 font-serif-cn text-[15px] tracking-wide text-(--fg-ink) placeholder:text-(--fg-muted)/45 focus:outline-none"
                     />
                     <button
