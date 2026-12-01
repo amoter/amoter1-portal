@@ -12,7 +12,6 @@ const HIDDEN_FILLER_SUMMARIES = new Set([
 
 export function KbListView({ initialDocs }: { initialDocs: KbEntryMeta[] }) {
   const [docs, setDocs] = useState<KbEntryMeta[]>(initialDocs);
-  const [activeCategory, setActiveCategory] = useState("全部");
   const [query, setQuery] = useState("");
 
   const [composerOpen, setComposerOpen] = useState(false);
@@ -20,7 +19,6 @@ export function KbListView({ initialDocs }: { initialDocs: KbEntryMeta[] }) {
   const [newTitle, setNewTitle] = useState("");
   const [newExternalUrl, setNewExternalUrl] = useState("");
   const [newSummary, setNewSummary] = useState("");
-  const [newCategory, setNewCategory] = useState("");
   const [newBody, setNewBody] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -36,28 +34,14 @@ export function KbListView({ initialDocs }: { initialDocs: KbEntryMeta[] }) {
     };
   }, []);
 
-  const categories = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const d of docs) {
-      const cat = d.category || "随记";
-      map.set(cat, (map.get(cat) || 0) + 1);
-    }
-    return Array.from(map.entries())
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "zh-CN"));
-  }, [docs]);
-
   const filteredDocs = useMemo(() => {
     const q = query.trim().toLowerCase();
     return docs.filter((doc) => {
-      if (activeCategory !== "全部" && doc.category !== activeCategory) {
-        return false;
-      }
       if (!q) return true;
-      const hay = `${doc.title} ${doc.summary} ${doc.category} ${doc.externalUrl || ""}`.toLowerCase();
+      const hay = `${doc.title} ${doc.summary} ${doc.externalUrl || ""}`.toLowerCase();
       return hay.includes(q);
     });
-  }, [activeCategory, docs, query]);
+  }, [docs, query]);
 
   async function handleCreateDoc(e: React.FormEvent) {
     e.preventDefault();
@@ -71,7 +55,6 @@ export function KbListView({ initialDocs }: { initialDocs: KbEntryMeta[] }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: newTitle.trim(),
-          category: newCategory.trim() || "随记",
           externalUrl: newExternalUrl.trim() || undefined,
           summary: newSummary.trim() || "",
           body: newBody.trim() || undefined,
@@ -94,7 +77,6 @@ export function KbListView({ initialDocs }: { initialDocs: KbEntryMeta[] }) {
       setNewTitle("");
       setNewExternalUrl("");
       setNewSummary("");
-      setNewCategory("");
       setNewBody("");
       setShowBodyField(false);
       setComposerOpen(false);
@@ -131,50 +113,8 @@ export function KbListView({ initialDocs }: { initialDocs: KbEntryMeta[] }) {
   }
 
   return (
-    <SubpageShell contentWidth="wide" footerLabel="知识库">
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
-        {/* 左侧分类目录 */}
-        <aside className="text-safe-zone fade-in d1 md:col-span-3 md:border-r md:border-(--line-subtle) md:pr-5">
-          <div className="mb-3 font-serif-cn text-xs tracking-[0.22em] text-(--fg-muted)">
-            分类
-          </div>
-          <nav className="flex flex-wrap gap-1.5 font-serif-cn text-sm md:flex-col">
-            <button
-              type="button"
-              onClick={() => setActiveCategory("全部")}
-              className={`flex cursor-pointer items-center justify-between gap-2 rounded-[2px] px-2.5 py-1.5 text-left transition-colors ${
-                activeCategory === "全部"
-                  ? "bg-(--bg-card) text-[#a8382b]"
-                  : "text-(--fg-ink)/85 hover:text-(--fg-ink)"
-              }`}
-            >
-              <span>全部</span>
-              <span className="text-xs text-(--fg-muted)">{docs.length}</span>
-            </button>
-
-            {categories.map((cat) => {
-              const active = activeCategory === cat.name;
-              return (
-                <button
-                  key={cat.name}
-                  type="button"
-                  onClick={() => setActiveCategory(cat.name)}
-                  className={`flex cursor-pointer items-center justify-between gap-2 rounded-[2px] px-2.5 py-1.5 text-left transition-colors ${
-                    active
-                      ? "bg-(--bg-card) text-[#a8382b]"
-                      : "text-(--fg-ink)/85 hover:text-(--fg-ink)"
-                  }`}
-                >
-                  <span className="truncate">{cat.name}</span>
-                  <span className="text-xs text-(--fg-muted)">{cat.count}</span>
-                </button>
-              );
-            })}
-          </nav>
-        </aside>
-
-        {/* 右侧搜索 + 收录 + 极简列表 */}
-        <section className="text-safe-zone fade-in d2 md:col-span-9">
+    <SubpageShell contentWidth="narrow" footerLabel="知识库">
+      <section className="text-safe-zone fade-in d1">
           <div className="flex flex-col gap-3 border-b border-(--line-subtle) pb-4 sm:flex-row sm:items-center">
             <input
               type="text"
@@ -197,22 +137,13 @@ export function KbListView({ initialDocs }: { initialDocs: KbEntryMeta[] }) {
               onSubmit={handleCreateDoc}
               className="mt-4 space-y-2.5 rounded-[2px] border border-(--line-subtle) bg-(--bg-card) p-4"
             >
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                <input
-                  type="text"
-                  value={newTitle}
-                  onChange={(e) => setNewTitle(e.target.value)}
-                  placeholder="标题"
-                  className="rounded-[2px] border border-(--line-subtle) bg-transparent px-3 py-1.5 font-serif-cn text-sm text-(--fg-ink) outline-none focus:border-(--fg-ink)/40 sm:col-span-2"
-                />
-                <input
-                  type="text"
-                  value={newCategory}
-                  onChange={(e) => setNewCategory(e.target.value)}
-                  placeholder="分类（可选）"
-                  className="rounded-[2px] border border-(--line-subtle) bg-transparent px-3 py-1.5 font-serif-cn text-xs text-(--fg-ink) outline-none focus:border-(--fg-ink)/40"
-                />
-              </div>
+              <input
+                type="text"
+                value={newTitle}
+                onChange={(e) => setNewTitle(e.target.value)}
+                placeholder="标题"
+                className="w-full rounded-[2px] border border-(--line-subtle) bg-transparent px-3 py-1.5 font-serif-cn text-sm text-(--fg-ink) outline-none focus:border-(--fg-ink)/40"
+              />
 
               <input
                 type="text"
@@ -364,7 +295,6 @@ export function KbListView({ initialDocs }: { initialDocs: KbEntryMeta[] }) {
             )}
           </div>
         </section>
-      </div>
     </SubpageShell>
   );
 }

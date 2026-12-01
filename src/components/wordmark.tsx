@@ -1,19 +1,23 @@
 import Link from "next/link";
 
-/** 网站标志：极简断环星点（05 白底橙点同款矢量标志，圆环自适应昼夜墨色） */
+/** 网站标志：05 · 双痕回流（圆环/双刃自适应昼夜墨色，中心一点朱砂） */
 export function RippleMark({ className = "" }: { className?: string }) {
   return (
     <svg
       aria-hidden="true"
-      viewBox="14 20 86 86"
+      viewBox="18 18 84 84"
       fill="none"
       className={className}
     >
       <path
-        d="M 81.58 53.12 A 25.2 25.2 0 1 1 66.88 38.42 A 10.4 10.4 0 0 0 63.94 43.11 A 19.8 19.8 0 1 0 76.89 56.06 A 10.4 10.4 0 0 0 81.58 53.12 Z"
+        d="M 30 69 C 25 42 46 25 75 30 C 61 38 50 46 44 58 C 40 66 35 72 30 69 Z"
         fill="currentColor"
       />
-      <circle cx="73.91" cy="46.09" r="6.6" fill="#E04836" />
+      <path
+        d="M 90 51 C 95 78 74 95 45 90 C 59 82 70 74 76 62 C 80 54 85 48 90 51 Z"
+        fill="currentColor"
+      />
+      <circle cx="60" cy="60" r="6.8" fill="#DF4B35" />
     </svg>
   );
 }

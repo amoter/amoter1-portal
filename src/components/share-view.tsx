@@ -66,7 +66,6 @@ export function ShareView({
   const [title, setTitle] = useState(parsed.title);
   const [url, setUrl] = useState(parsed.url);
   const [note, setNote] = useState(parsed.note);
-  const [category, setCategory] = useState("随记");
 
   const [kbAllowed, setKbAllowed] = useState(initialKbAllowed);
   const [todoAllowed, setTodoAllowed] = useState(initialTodoAllowed);
@@ -120,7 +119,6 @@ export function ShareView({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             title: finalTitle,
-            category: category.trim() || "随记",
             externalUrl: cleanUrl || undefined,
             summary: note.trim() || "",
             source: cleanUrl.includes("gemini.google.com") ? "gemini" : "manual",
@@ -251,21 +249,6 @@ export function ShareView({
               className="w-full resize-none rounded-[2px] border border-(--line-subtle) bg-transparent px-3.5 py-2 font-serif-cn text-sm leading-relaxed text-(--fg-ink) outline-none placeholder:text-(--fg-muted)/55 focus:border-(--fg-ink)/45"
             />
           </div>
-
-          {target === "kb" && (
-            <div>
-              <label className="mb-1.5 block font-serif-cn text-xs tracking-[0.18em] text-(--fg-muted)">
-                分类（可选）
-              </label>
-              <input
-                type="text"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                placeholder="默认：随记"
-                className="w-full rounded-[2px] border border-(--line-subtle) bg-transparent px-3.5 py-2 font-serif-cn text-xs text-(--fg-ink) outline-none placeholder:text-(--fg-muted)/55 focus:border-(--fg-ink)/45"
-              />
-            </div>
-          )}
 
           {errorMsg && (
             <p className="font-serif-cn text-xs text-[#a8382b]">{errorMsg}</p>

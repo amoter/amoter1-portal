@@ -225,7 +225,7 @@ export function createKbDoc(input: {
   const externalUrl = sanitizeExternalUrl(input.externalUrl);
   const source = sanitizeSource(input.source, externalUrl);
   const category =
-    input.category?.trim().slice(0, MAX_CATEGORY_CHARS) || "随记归档";
+    input.category?.trim().slice(0, MAX_CATEGORY_CHARS) || "";
   const body = (input.body || "").slice(0, MAX_BODY_CHARS).replace(/\s+$/, "");
   const fallbackSummary = body
     .replace(/^#+\s*/gm, "")

@@ -18,7 +18,6 @@ export function KbDetailView({ initialDoc }: { initialDoc: KbEntry }) {
 
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(doc.title);
-  const [editCategory, setEditCategory] = useState(doc.category);
   const [editSummary, setEditSummary] = useState(doc.summary);
   const [editExternalUrl, setEditExternalUrl] = useState(doc.externalUrl || "");
   const [editBody, setEditBody] = useState(doc.body);
@@ -46,7 +45,6 @@ export function KbDetailView({ initialDoc }: { initialDoc: KbEntry }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: editTitle.trim(),
-          category: editCategory.trim() || "随记",
           summary: editSummary.trim(),
           externalUrl: editExternalUrl.trim() ? editExternalUrl.trim() : null,
           body: editBody,
@@ -113,7 +111,6 @@ export function KbDetailView({ initialDoc }: { initialDoc: KbEntry }) {
             type="button"
             onClick={() => {
               setEditTitle(doc.title);
-              setEditCategory(doc.category);
               setEditSummary(cleanSummary);
               setEditExternalUrl(doc.externalUrl || "");
               setEditBody(doc.body);
@@ -143,21 +140,12 @@ export function KbDetailView({ initialDoc }: { initialDoc: KbEntry }) {
 
       {isEditing ? (
         <form onSubmit={handleSaveEdit} className="text-safe-zone space-y-3">
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-            <input
-              type="text"
-              value={editTitle}
-              onChange={(e) => setEditTitle(e.target.value)}
-              className="rounded-[2px] border border-(--line-subtle) bg-transparent px-3 py-2 font-serif-cn text-base text-(--fg-ink) outline-none focus:border-(--fg-ink)/40 sm:col-span-2"
-            />
-            <input
-              type="text"
-              value={editCategory}
-              onChange={(e) => setEditCategory(e.target.value)}
-              placeholder="分类"
-              className="rounded-[2px] border border-(--line-subtle) bg-transparent px-3 py-2 font-serif-cn text-xs text-(--fg-ink) outline-none focus:border-(--fg-ink)/40"
-            />
-          </div>
+          <input
+            type="text"
+            value={editTitle}
+            onChange={(e) => setEditTitle(e.target.value)}
+            className="w-full rounded-[2px] border border-(--line-subtle) bg-transparent px-3 py-2 font-serif-cn text-base text-(--fg-ink) outline-none focus:border-(--fg-ink)/40"
+          />
 
           <input
             type="text"
