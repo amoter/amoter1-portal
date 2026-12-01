@@ -7,6 +7,11 @@ export function SignOutButton() {
 
   async function handleSignOut() {
     await fetch("/api/auth/sign-out", { method: "POST" }).catch(() => null);
+    (
+      window as Window & {
+        AmoterBridge?: { clearAuthCookies?: () => void };
+      }
+    ).AmoterBridge?.clearAuthCookies?.();
     router.replace("/login");
     router.refresh();
   }

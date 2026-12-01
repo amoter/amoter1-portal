@@ -100,6 +100,13 @@ export const SESSION_COOKIE_OPTIONS = {
   secure: process.env.NODE_ENV === "production",
 };
 
+export function getSessionCookieOptions() {
+  return {
+    ...SESSION_COOKIE_OPTIONS,
+    expires: new Date(Date.now() + SESSION_MAX_AGE_SEC * 1000),
+  };
+}
+
 /**
  * 校验 AGY 自动化同步接口所携带的专属密钥（AI_MEMORY_TOKEN）。
  * 纯 Web API 实现，兼容 proxy.ts 与 Node Route Handler。

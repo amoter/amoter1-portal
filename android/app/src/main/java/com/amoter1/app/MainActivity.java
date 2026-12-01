@@ -17,6 +17,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -29,6 +30,9 @@ import androidx.appcompat.app.AppCompatActivity;
 public class MainActivity extends AppCompatActivity {
     private static final String PREFS_NAME = "amoter_prefs";
     private static final String KEY_THEME = "theme";
+    private static final String KEY_SESSION_COOKIE = "session_cookie";
+    private static final String SITE_ORIGIN = "https://amoter1.com";
+    private static final String SESSION_COOKIE_NAME = "amoter_session";
     private static final int COLOR_DAY = Color.parseColor("#F5F3EF");
     private static final int COLOR_NIGHT = Color.parseColor("#18191D");
 
@@ -64,6 +68,11 @@ public class MainActivity extends AppCompatActivity {
 
         setContentView(rootLayout);
         applySystemBarsTheme(initialNight);
+
+        CookieManager cm = CookieManager.getInstance();
+        cm.setAcceptCookie(true);
+        cm.setAcceptThirdPartyCookies(webView, true);
+        restoreSessionCookieIfMissing(cm, prefs);
 
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
@@ -106,6 +115,12 @@ public class MainActivity extends AppCompatActivity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 markSplashReady();
+                String path = url != null ? Uri.parse(url).getPath() : null;
+                if (path != null && path.startsWith("/login")) {
+                    clearSavedSession();
+                } else {
+                    syncCookiesToPrefs();
+                }
                 view.evaluateJavascript(
                     "(function(){try{return localStorage.getItem('amoter_theme')||(document.documentElement.dataset.theme==='night'?'night':'day');}catch(e){return 'day';}})()",
                     value -> {
@@ -192,12 +207,79 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private String extractCookieValue(String rawCookies, String name) {
+        if (rawCookies == null || rawCookies.isEmpty()) return null;
+        String prefix = name + "=";
+        for (String part : rawCookies.split(";")) {
+            String trimmed = part.trim();
+            if (trimmed.startsWith(prefix)) {
+                return trimmed.substring(prefix.length());
+            }
+        }
+        return null;
+    }
+
+    private void restoreSessionCookieIfMissing(CookieManager cm, SharedPreferences prefs) {
+        String saved = prefs.getString(KEY_SESSION_COOKIE, null);
+        if (saved == null || saved.isEmpty()) return;
+        String current = extractCookieValue(cm.getCookie(SITE_ORIGIN), SESSION_COOKIE_NAME);
+        if (current == null || current.isEmpty()) {
+            cm.setCookie(
+                SITE_ORIGIN,
+                SESSION_COOKIE_NAME + "=" + saved + "; Path=/; Max-Age=2592000; Secure; HttpOnly; SameSite=Lax"
+            );
+            cm.flush();
+        }
+    }
+
+    private void syncCookiesToPrefs() {
+        CookieManager cm = CookieManager.getInstance();
+        String val = extractCookieValue(cm.getCookie(SITE_ORIGIN), SESSION_COOKIE_NAME);
+        if (val != null && !val.isEmpty()) {
+            getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                .edit()
+                .putString(KEY_SESSION_COOKIE, val)
+                .commit();
+        }
+        cm.flush();
+    }
+
+    private void clearSavedSession() {
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+            .edit()
+            .remove(KEY_SESSION_COOKIE)
+            .commit();
+        CookieManager.getInstance().flush();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        syncCookiesToPrefs();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        syncCookiesToPrefs();
+    }
+
     private class AmoterBridge {
         @JavascriptInterface
         public void setTheme(String theme) {
             boolean isNight = "night".equals(theme);
             saveThemePref(isNight);
             runOnUiThread(() -> applySystemBarsTheme(isNight));
+        }
+
+        @JavascriptInterface
+        public void syncAuthCookies() {
+            syncCookiesToPrefs();
+        }
+
+        @JavascriptInterface
+        public void clearAuthCookies() {
+            clearSavedSession();
         }
     }
 

@@ -3,8 +3,8 @@ import { NextResponse } from "next/server";
 import {
   createSessionToken,
   getAllowedEmail,
+  getSessionCookieOptions,
   SESSION_COOKIE,
-  SESSION_COOKIE_OPTIONS,
 } from "@/lib/auth";
 import {
   hasLocalCredential,
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
 
     const token = await createSessionToken(email);
     const response = NextResponse.json({ ok: true, mode: "local" });
-    response.cookies.set(SESSION_COOKIE, token, SESSION_COOKIE_OPTIONS);
+    response.cookies.set(SESSION_COOKIE, token, getSessionCookieOptions());
     return response;
   }
 
@@ -95,7 +95,7 @@ export async function POST(request: Request) {
 
     const token = await createSessionToken(email);
     const response = NextResponse.json({ ok: true, mode: "bootstrapped" });
-    response.cookies.set(SESSION_COOKIE, token, SESSION_COOKIE_OPTIONS);
+    response.cookies.set(SESSION_COOKIE, token, getSessionCookieOptions());
     return response;
   } catch {
     return NextResponse.json(

@@ -47,6 +47,7 @@ function LoginGateContent() {
 
   const [center, setCenter] = useState<LoginCenter>("char");
   const [ready, setReady] = useState(false);
+  const [isDirectMode, setIsDirectMode] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [isDissolving, setIsDissolving] = useState(false);
 
@@ -66,8 +67,17 @@ function LoginGateContent() {
   const pwdRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setCenter(pickNextCenter());
-    setReady(true);
+    const raf = window.requestAnimationFrame(() => {
+      const direct = window.innerWidth < 640 || "AmoterBridge" in window;
+      setIsDirectMode(direct);
+      if (direct) {
+        setIsOpen(true);
+      } else {
+        setCenter(pickNextCenter());
+      }
+      setReady(true);
+    });
+    return () => window.cancelAnimationFrame(raf);
   }, []);
 
   const openGate = useCallback(() => {
@@ -91,17 +101,23 @@ function LoginGateContent() {
   }, [isDissolving, isOpen]);
 
   const closeGate = useCallback(() => {
+    if (isDirectMode || window.innerWidth < 640 || "AmoterBridge" in window) {
+      return;
+    }
     if (!isOpen || submitting || isDissolving) return;
     setIsOpen(false);
     setError(null);
     setNotice(null);
     emailRef.current?.blur();
     pwdRef.current?.blur();
-  }, [isDissolving, isOpen, submitting]);
+  }, [isDirectMode, isDissolving, isOpen, submitting]);
 
   // 点击空白纸面或按 Esc 合上；闭门态按空格/回车直接启门
   useEffect(() => {
     const onPointerDown = (e: PointerEvent) => {
+      if (isDirectMode || window.innerWidth < 640 || "AmoterBridge" in window) {
+        return;
+      }
       if (!isOpen) return;
       const target = e.target as Node | null;
       if (!target) return;
@@ -160,6 +176,12 @@ function LoginGateContent() {
         return;
       }
 
+      (
+        window as Window & {
+          AmoterBridge?: { syncAuthCookies?: () => void };
+        }
+      ).AmoterBridge?.syncAuthCookies?.();
+
       setIsDissolving(true);
       setTimeout(() => {
         router.replace(nextPath);
@@ -212,9 +234,9 @@ function LoginGateContent() {
       <div className="pointer-events-none relative z-10 flex min-h-dvh w-full items-center justify-center px-7 pb-[8vh] pt-6">
         <div
           className={`login-gate relative flex min-h-[310px] w-full max-w-[312px] flex-col items-center justify-center ${
-            isOpen ? "open" : ""
+            isDirectMode ? "direct-form open" : isOpen ? "open" : ""
           } ${isDissolving ? "dissolving" : ""} ${
-            ready ? "opacity-100" : "opacity-0"
+            ready ? "opacity-100" : "opacity-100 sm:opacity-0"
           }`}
         >
           {/* 中央轮换意象（单字「启」 / 无红点竖排「叩门」） */}
@@ -248,7 +270,11 @@ function LoginGateContent() {
           <form
             ref={formRef}
             onSubmit={mode === "login" ? handleLogin : handleReset}
-            className={`login-form-area ${isOpen ? "pointer-events-auto" : "pointer-events-none"}`}
+            className={`login-form-area ${
+              isOpen || isDirectMode
+                ? "pointer-events-auto"
+                : "pointer-events-auto sm:pointer-events-none"
+            }`}
           >
             <div key={shakeKey} className={`login-fields space-y-6 ${error ? "shake" : ""}`}>
               <div>

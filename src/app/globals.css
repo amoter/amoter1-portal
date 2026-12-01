@@ -537,6 +537,32 @@ html[data-theme="night"] .login-gate {
   transition: opacity 0.68s ease 0.18s, filter 0.68s var(--login-ease-silk) 0.18s, transform 0.78s var(--login-ease-silk) 0.18s;
 }
 
+@media (max-width: 639px) {
+  .login-gate-header {
+    display: none;
+  }
+
+  .login-form-area {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    pointer-events: auto;
+    transition: none;
+  }
+}
+
+.login-gate.direct-form .login-gate-header {
+  display: none;
+}
+
+.login-gate.direct-form .login-form-area {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  pointer-events: auto;
+  transition: none;
+}
+
 @keyframes login-form-shake {
   0%, 100% { transform: translateX(0); }
   18% { transform: translateX(-6px); }
