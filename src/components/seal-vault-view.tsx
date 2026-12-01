@@ -383,7 +383,6 @@ export function SealVaultView({
         cy,
         rOuter,
         rInner,
-        rPointer,
         hubRadius,
         openRadius,
         sealedRadius,
@@ -438,14 +437,9 @@ export function SealVaultView({
 
         const delta = shortestDelta(needleRef.current, targetNeedleRef.current);
         needleRef.current += delta * 0.12;
-        ctx.beginPath();
-        ctx.arc(0, 0, rPointer, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${inkRgb}, 0.13)`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        const nx = Math.cos(needleRef.current) * rPointer;
-        const ny = Math.sin(needleRef.current) * rPointer;
+        const rBead = hubRadius + 6;
+        const nx = Math.cos(needleRef.current) * rBead;
+        const ny = Math.sin(needleRef.current) * rBead;
         ctx.beginPath();
         ctx.arc(nx, ny, 3, 0, Math.PI * 2);
         ctx.fillStyle = sealHex;
@@ -516,10 +510,11 @@ export function SealVaultView({
           const sinA = Math.sin(node.angle);
           const spokeColor = `rgba(${inkRgb}, ${hoveredIndexRef.current === node.index ? 0.28 : 0.09})`;
 
-          const innerEnd = Math.max(rPointer, curR - curDiscR - 3);
-          if (innerEnd > rPointer) {
+          const spokeStart = hubRadius + 11;
+          const innerEnd = Math.max(spokeStart, curR - curDiscR - 3);
+          if (innerEnd > spokeStart) {
             ctx.beginPath();
-            ctx.moveTo(cx + cosA * rPointer, cy + sinA * rPointer);
+            ctx.moveTo(cx + cosA * spokeStart, cy + sinA * spokeStart);
             ctx.lineTo(cx + cosA * innerEnd, cy + sinA * innerEnd);
             ctx.strokeStyle = spokeColor;
             ctx.lineWidth = 1;
