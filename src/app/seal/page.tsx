@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { SealVaultView } from "@/components/seal-vault-view";
 import { readSealState } from "@/lib/seal/store";
-import { isVaultUnlocked } from "@/lib/seal/vault";
 
 export const metadata: Metadata = {
   title: "封印管理 · amoter1.com",
@@ -12,14 +11,9 @@ export const metadata: Metadata = {
 
 async function SealPageContent() {
   await connection();
-  const [unlocked, sealState] = await Promise.all([
-    isVaultUnlocked(),
-    Promise.resolve(readSealState()),
-  ]);
+  const sealState = readSealState();
 
-  return (
-    <SealVaultView initialUnlocked={unlocked} initialState={sealState} />
-  );
+  return <SealVaultView initialState={sealState} />;
 }
 
 export default function SealPage() {

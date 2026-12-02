@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { SealGateScreen } from "@/components/seal-gate-screen";
 import { useSite } from "@/components/site-providers";
 import { SubpageShell } from "@/components/subpage-shell";
 import {
@@ -77,16 +76,13 @@ function shortestDelta(from: number, to: number): number {
 }
 
 export function SealVaultView({
-  initialUnlocked,
   initialState,
 }: {
-  initialUnlocked: boolean;
   initialState: SealStateMap;
 }) {
   const router = useRouter();
   const { theme } = useSite();
 
-  const [unlocked, setUnlocked] = useState(initialUnlocked);
   const [sealState, setSealState] = useState<SealStateMap>(initialState);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -237,10 +233,6 @@ export function SealVaultView({
 
         if (!res.ok || !data?.ok || !data.state) {
           setSealState((prev) => ({ ...prev, [key]: prevValue }));
-          if (res.status === 403) {
-            setUnlocked(false);
-            return;
-          }
           setErrorMsg(data?.error || "操作失败，请重试。");
           return;
         }
@@ -315,10 +307,6 @@ export function SealVaultView({
       if (!res.ok || !data?.ok || !data.state) {
         cascadeTimersRef.current.forEach((t) => clearTimeout(t));
         setSealState(prevSnapshot);
-        if (res.status === 403) {
-          setUnlocked(false);
-          return;
-        }
         setErrorMsg(data?.error || "操作失败，请重试。");
         return;
       }
@@ -332,7 +320,6 @@ export function SealVaultView({
   }, [scheduleQuietRefresh, spawnEffect, triggerNodeEffect]);
 
   useEffect(() => {
-    if (!unlocked) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -348,10 +335,9 @@ export function SealVaultView({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [toggleAllCascade, toggleModule, unlocked]);
+  }, [toggleAllCascade, toggleModule]);
 
   useEffect(() => {
-    if (!unlocked) return;
     const wrap = wrapRef.current;
     const canvas = canvasRef.current;
     if (!wrap || !canvas) return;
@@ -607,25 +593,7 @@ export function SealVaultView({
       window.cancelAnimationFrame(rafId);
       ro.disconnect();
     };
-  }, [unlocked]);
-
-  if (!unlocked) {
-    return (
-      <SealGateScreen
-        ariaLabel="点击输入口令以启封"
-        footerLabel="缄封"
-        onUnlocked={(nextState) => {
-          sealStateRef.current = nextState;
-          physicsRef.current.forEach((n) => {
-            n.p = nextState[n.key] ? 1 : 0;
-            n.vel = 0;
-          });
-          setSealState(nextState);
-          setUnlocked(true);
-        }}
-      />
-    );
-  }
+  }, []);
 
   const openCount = SITE_MODULES.filter((m) => !sealState[m.key]).length;
 
