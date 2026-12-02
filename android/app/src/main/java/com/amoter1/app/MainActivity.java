@@ -293,23 +293,22 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 原生「05 · 双痕回流」启动遮罩层：
-     * 两道墨痕回旋聚拢托出中心朱砂点，遮挡首屏加载空白，页面就绪后丝滑淡出销毁。
+     * 原生「02 · 折纸飞帆（破空展帆）」启动遮罩层：
+     * 主帆先破空上扬，副翼随即展开定格；遮挡首屏加载空白，页面就绪后丝滑淡出销毁。
      */
     private final class SplashOverlayView extends View {
-        private static final long INTRO_MS = 740L;
-        private static final long MIN_HOLD_MS = 840L;
+        private static final long INTRO_MS = 680L;
+        private static final long SUB_DELAY_MS = 95L;
+        private static final long MIN_HOLD_MS = 820L;
         private static final long MAX_WAIT_MS = 3200L;
         private static final long FADE_MS = 260L;
 
-        private static final int INK_DAY = Color.parseColor("#1A1918");
-        private static final int INK_NIGHT = Color.parseColor("#ECEAE4");
-        private static final int DOT_DAY = Color.parseColor("#DF4B35");
-        private static final int DOT_NIGHT = Color.parseColor("#E5533D");
+        private static final int SAIL_DAY = Color.parseColor("#16171A");
+        private static final int SAIL_NIGHT = Color.parseColor("#F5F6F8");
 
-        private final Paint bladePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path bladePath = new Path();
+        private final Paint sailPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path mainPath = new Path();
+        private final Path subPath = new Path();
 
         private final long startMs;
         private long fadeStartMs = -1L;
@@ -323,14 +322,23 @@ public class MainActivity extends AppCompatActivity {
             this.startMs = SystemClock.uptimeMillis();
             setLayerType(LAYER_TYPE_HARDWARE, null);
 
-            bladePaint.setStyle(Paint.Style.FILL);
-            dotPaint.setStyle(Paint.Style.FILL);
+            sailPaint.setStyle(Paint.Style.FILL);
 
-            bladePath.moveTo(-30f, 9f);
-            bladePath.cubicTo(-35f, -18f, -14f, -35f, 15f, -30f);
-            bladePath.cubicTo(1f, -22f, -10f, -14f, -16f, -2f);
-            bladePath.cubicTo(-20f, 6f, -25f, 12f, -30f, 9f);
-            bladePath.close();
+            mainPath.moveTo(-2.18f, -38.51f);
+            mainPath.quadTo(-2.18f, -42.33f, -0.33f, -38.95f);
+            mainPath.lineTo(35.43f, 27.65f);
+            mainPath.quadTo(37.28f, 31.03f, 33.57f, 29.83f);
+            mainPath.lineTo(0.87f, 18.71f);
+            mainPath.quadTo(-2.18f, 17.62f, -2.18f, 14.35f);
+            mainPath.close();
+
+            subPath.moveTo(-9.26f, -20.31f);
+            subPath.quadTo(-9.26f, -24.02f, -11.34f, -20.86f);
+            subPath.lineTo(-36.19f, 27.65f);
+            subPath.quadTo(-38.15f, 31.03f, -34.55f, 29.39f);
+            subPath.lineTo(-12.21f, 18.93f);
+            subPath.quadTo(-9.26f, 17.62f, -9.26f, 14.35f);
+            subPath.close();
         }
 
         void setNightMode(boolean night) {
@@ -352,6 +360,12 @@ public class MainActivity extends AppCompatActivity {
                 rootLayout.removeView(this);
             }
             splashView = null;
+        }
+
+        private float easeOutQuart(float t) {
+            float clamped = Math.max(0f, Math.min(1f, t));
+            float inv = 1f - clamped;
+            return 1f - (inv * inv * inv * inv);
         }
 
         @Override
@@ -378,47 +392,40 @@ public class MainActivity extends AppCompatActivity {
             int bg = nightMode ? COLOR_NIGHT : COLOR_DAY;
             canvas.drawColor(bg);
 
-            float p = Math.min(1f, elapsed / (float) INTRO_MS);
-            float inv = 1f - p;
-            float e = 1f - (inv * inv * inv * inv); // easeOutQuart
+            float eMain = easeOutQuart(elapsed / (float) INTRO_MS);
+            float eSub = easeOutQuart((elapsed - SUB_DELAY_MS) / (float) INTRO_MS);
+            float floatY = (!pageReady && fadeStartMs < 0L && elapsed > 780L)
+                ? (float) Math.sin((elapsed - 780L) / 360.0) * 2.4f
+                : 0f;
 
             float density = getResources().getDisplayMetrics().density;
             float unit = (86f * density) / 120f;
-            float zoom = (0.90f + 0.10f * e) * (1f + 0.05f * fp);
+            float zoom = 1f + 0.05f * fp;
+            float exitLift = -4f * fp;
 
-            float swirlDeg;
-            if (elapsed <= INTRO_MS) {
-                swirlDeg = -135f * (1f - e);
-            } else if (!pageReady && fadeStartMs < 0L) {
-                swirlDeg = ((elapsed - INTRO_MS) / 1000f) * 110f;
-            } else {
-                swirlDeg = 0f;
-            }
-
-            float drift = 6f * (1f - e);
-
-            bladePaint.setColor(nightMode ? INK_NIGHT : INK_DAY);
-            bladePaint.setAlpha(Math.min(255, Math.round(255f * Math.min(1f, p * 2.2f))));
-            dotPaint.setColor(nightMode ? DOT_NIGHT : DOT_DAY);
+            sailPaint.setColor(nightMode ? SAIL_NIGHT : SAIL_DAY);
 
             canvas.save();
-            canvas.translate(getWidth() * 0.5f, getHeight() * 0.5f);
+            canvas.translate(getWidth() * 0.5f, getHeight() * 0.5f + floatY * density + exitLift * density);
             canvas.scale(unit * zoom, unit * zoom);
 
+            // 主帆
             canvas.save();
-            canvas.rotate(swirlDeg);
-            canvas.save();
-            canvas.translate(-drift, -drift);
-            canvas.drawPath(bladePath, bladePaint);
+            sailPaint.setAlpha(Math.min(255, Math.round(255f * Math.min(1f, elapsed / 260f))));
+            canvas.translate(0f, 18f * (1f - eMain));
+            canvas.rotate(3.5f * (1f - eMain));
+            canvas.drawPath(mainPath, sailPaint);
             canvas.restore();
 
-            canvas.rotate(180f);
-            canvas.translate(-drift, -drift);
-            canvas.drawPath(bladePath, bladePaint);
-            canvas.restore();
-
-            float dotR = 6.8f * (0.35f + 0.65f * e);
-            canvas.drawCircle(0f, 0f, dotR, dotPaint);
+            // 副翼（轻微滞后展开）
+            if (elapsed > 70L) {
+                canvas.save();
+                sailPaint.setAlpha(Math.min(255, Math.round(255f * Math.min(1f, (elapsed - 70L) / 280f))));
+                canvas.translate(7f * (1f - eSub), 15f * (1f - eSub));
+                canvas.rotate(-6.3f * (1f - eSub));
+                canvas.drawPath(subPath, sailPaint);
+                canvas.restore();
+            }
 
             canvas.restore();
             postInvalidateOnAnimation();
