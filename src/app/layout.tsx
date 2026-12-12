@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { LaunchSplash } from "@/components/launch-splash";
 import { SiteProviders } from "@/components/site-providers";
 import "./globals.css";
 
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
   },
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{if(localStorage.getItem("amoter_theme")==="night"){document.documentElement.dataset.theme="night";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#18191d");}}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{if(localStorage.getItem("amoter_theme")==="night"){document.documentElement.dataset.theme="night";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#18191d");}if(!("AmoterBridge" in window)&&!sessionStorage.getItem("amoter_splash_done")&&!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)){document.documentElement.dataset.splash="active";}}catch(e){}})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col bg-(--bg-paper) text-(--fg-ink)">
+        <LaunchSplash />
         <SiteProviders>{children}</SiteProviders>
       </body>
     </html>

@@ -699,3 +699,284 @@ html[data-theme="night"] .orbital-stage {
 .orbital-hub-btn:active {
   transform: translate(-50%, -50%) scale(0.93);
 }
+
+/* ==================== 主页「封」字化线暗门动效 ==================== */
+.home-seal-box {
+  transition:
+    transform 0.22s cubic-bezier(0.19, 1, 0.22, 1),
+    opacity 0.22s ease,
+    filter 0.22s ease;
+}
+
+button:hover .home-seal-box {
+  transform: scale(1.1);
+}
+
+button:active .home-seal-box {
+  transform: scale(0.95);
+}
+
+.home-seal-idle-line {
+  transition: opacity 0.18s ease;
+}
+
+.home-seal-portal:not([data-portal-state="idle"]) .home-seal-idle-line {
+  opacity: 0;
+}
+
+.home-seal-portal:not([data-portal-state="idle"]) .home-seal-box {
+  transform: scale(1.18);
+  filter: blur(4px);
+  opacity: 0;
+}
+
+.home-seal-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-50%);
+  background: var(--line-subtle);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.home-seal-portal:not([data-portal-state="idle"]) .home-seal-track {
+  opacity: 1;
+}
+
+.home-seal-line-progress {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 1px;
+  width: 0%;
+  opacity: 0;
+  transform: translateX(-50%);
+  background: var(--fg-ink);
+  transition:
+    width 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease,
+    height 0.15s ease,
+    top 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.home-seal-portal[data-portal-state="entering-seal"] .home-seal-line-progress {
+  width: 100%;
+  opacity: 0.45;
+}
+
+.home-seal-portal[data-portal-state="line-hit-1"] .home-seal-line-progress {
+  width: 72%;
+  height: 2px;
+  top: -0.5px;
+  opacity: 1;
+  background: #a8382b;
+  box-shadow: 0 0 10px rgba(168, 56, 43, 0.72);
+  transition:
+    width 0.18s cubic-bezier(0.19, 1, 0.22, 1),
+    background-color 0.12s ease,
+    opacity 0.12s ease,
+    height 0.12s ease,
+    box-shadow 0.14s ease;
+}
+
+.home-seal-portal[data-portal-state="game-go"] .home-seal-line-progress {
+  width: 100%;
+  height: 2px;
+  top: -0.5px;
+  opacity: 1;
+  background: #a8382b;
+  box-shadow: 0 0 14px rgba(168, 56, 43, 0.9);
+  transition:
+    width 0.16s cubic-bezier(0.19, 1, 0.22, 1),
+    box-shadow 0.16s ease;
+}
+
+@keyframes home-seal-spark-pop {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+.home-seal-spark {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  border: 1.5px solid #a8382b;
+  pointer-events: none;
+  z-index: 5;
+  animation: home-seal-spark-pop 0.42s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-seal-box,
+  .home-seal-idle-line,
+  .home-seal-track,
+  .home-seal-line-progress {
+    transition-duration: 0.01ms !important;
+  }
+  .home-seal-spark {
+    animation: none !important;
+    opacity: 0;
+  }
+}
+
+/* ==================== 全站首访「方胜交映」启动遮罩动效 ==================== */
+.launch-splash-overlay {
+  --splash-vermilion: #a8382b;
+  display: none;
+  pointer-events: auto;
+  will-change: opacity;
+}
+
+html[data-theme="night"] .launch-splash-overlay {
+  --splash-vermilion: #c24638;
+}
+
+html[data-splash="active"] .launch-splash-overlay {
+  display: flex;
+  animation: launch-overlay-fade 0.4s cubic-bezier(0.22, 1, 0.36, 1) 1.55s forwards;
+}
+
+html[data-splash="active"] .launch-splash-emblem {
+  will-change: transform;
+  animation:
+    launch-emblem-enter 1s cubic-bezier(0.19, 1, 0.22, 1) 0.12s both,
+    launch-emblem-exit 0.4s cubic-bezier(0.22, 1, 0.36, 1) 1.55s forwards;
+}
+
+html[data-splash="active"] .launch-fangsheng-left {
+  transform-box: view-box;
+  stroke-dasharray: 100;
+  will-change: transform, opacity, stroke-dashoffset;
+  animation: launch-diamond-left 0.9s cubic-bezier(0.19, 1, 0.22, 1) 0.12s both;
+}
+
+html[data-splash="active"] .launch-fangsheng-right {
+  transform-box: view-box;
+  stroke-dasharray: 100;
+  will-change: transform, opacity, stroke-dashoffset;
+  animation: launch-diamond-right 0.9s cubic-bezier(0.19, 1, 0.22, 1) 0.12s both;
+}
+
+html[data-splash="active"] .launch-fangsheng-seal {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: launch-seal-drop 0.56s cubic-bezier(0.22, 1.24, 0.36, 1) 0.54s both;
+}
+
+html[data-splash="active"] .launch-fangsheng-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: launch-seal-halo 0.64s cubic-bezier(0.22, 1, 0.36, 1) 0.62s both;
+}
+
+@keyframes launch-emblem-enter {
+  0% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes launch-emblem-exit {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    transform: translateY(-4px) scale(1.06);
+  }
+}
+
+@keyframes launch-diamond-left {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 78;
+    transform: translateX(-13.5px);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+    transform: translateX(0);
+  }
+}
+
+@keyframes launch-diamond-right {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 78;
+    transform: translateX(13.5px);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+    transform: translateX(0);
+  }
+}
+
+@keyframes launch-seal-drop {
+  0% {
+    opacity: 0;
+    transform: rotate(-26deg) scale(0.16);
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes launch-seal-halo {
+  0% {
+    opacity: 0.36;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.15);
+  }
+}
+
+@keyframes launch-overlay-fade {
+  0% {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  60% {
+    pointer-events: none;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-splash="active"] .launch-splash-overlay {
+    display: none !important;
+  }
+}

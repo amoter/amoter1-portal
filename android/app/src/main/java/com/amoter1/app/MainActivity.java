@@ -8,6 +8,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.PathMeasure;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -293,22 +294,33 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 原生「02 · 折纸飞帆（破空展帆）」启动遮罩层：
-     * 主帆先破空上扬，副翼随即展开定格；遮挡首屏加载空白，页面就绪后丝滑淡出销毁。
+     * 原生「方胜交映（双菱穿扣 · 朱心落印）」启动遮罩层：
+     * 左右双菱运笔相向穿插咬合，正心朱砂菱印轻旋落定并漾开微晕；页面就绪后丝滑淡出销毁。
      */
     private final class SplashOverlayView extends View {
-        private static final long INTRO_MS = 680L;
-        private static final long SUB_DELAY_MS = 95L;
-        private static final long MIN_HOLD_MS = 820L;
-        private static final long MAX_WAIT_MS = 3200L;
-        private static final long FADE_MS = 260L;
+        private static final long START_DELAY_MS = 100L;
+        private static final long INTRO_MS = 1100L;
+        private static final long MIN_HOLD_MS = 1520L;
+        private static final long MAX_WAIT_MS = 3800L;
+        private static final long FADE_MS = 380L;
 
-        private static final int SAIL_DAY = Color.parseColor("#16171A");
-        private static final int SAIL_NIGHT = Color.parseColor("#F5F6F8");
+        private static final int INK_DAY = Color.parseColor("#26231F");
+        private static final int INK_NIGHT = Color.parseColor("#E8E4DC");
+        private static final int SEAL_DAY = Color.parseColor("#A8382B");
+        private static final int SEAL_NIGHT = Color.parseColor("#C24638");
 
-        private final Paint sailPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path mainPath = new Path();
-        private final Path subPath = new Path();
+        private final Paint inkPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint sealPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint haloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        private final Path leftDiamond = new Path();
+        private final Path rightDiamond = new Path();
+        private final Path sealDiamond = new Path();
+        private final Path segPath = new Path();
+        private final PathMeasure leftMeasure;
+        private final PathMeasure rightMeasure;
+        private final float leftLen;
+        private final float rightLen;
 
         private final long startMs;
         private long fadeStartMs = -1L;
@@ -322,23 +334,41 @@ public class MainActivity extends AppCompatActivity {
             this.startMs = SystemClock.uptimeMillis();
             setLayerType(LAYER_TYPE_HARDWARE, null);
 
-            sailPaint.setStyle(Paint.Style.FILL);
+            inkPaint.setStyle(Paint.Style.STROKE);
+            inkPaint.setStrokeWidth(5.2f);
+            inkPaint.setStrokeCap(Paint.Cap.ROUND);
+            inkPaint.setStrokeJoin(Paint.Join.ROUND);
 
-            mainPath.moveTo(-2.18f, -38.51f);
-            mainPath.quadTo(-2.18f, -42.33f, -0.33f, -38.95f);
-            mainPath.lineTo(35.43f, 27.65f);
-            mainPath.quadTo(37.28f, 31.03f, 33.57f, 29.83f);
-            mainPath.lineTo(0.87f, 18.71f);
-            mainPath.quadTo(-2.18f, 17.62f, -2.18f, 14.35f);
-            mainPath.close();
+            sealPaint.setStyle(Paint.Style.FILL);
 
-            subPath.moveTo(-9.26f, -20.31f);
-            subPath.quadTo(-9.26f, -24.02f, -11.34f, -20.86f);
-            subPath.lineTo(-36.19f, 27.65f);
-            subPath.quadTo(-38.15f, 31.03f, -34.55f, 29.39f);
-            subPath.lineTo(-12.21f, 18.93f);
-            subPath.quadTo(-9.26f, 17.62f, -9.26f, 14.35f);
-            subPath.close();
+            haloPaint.setStyle(Paint.Style.STROKE);
+            haloPaint.setStrokeWidth(1.5f);
+            haloPaint.setStrokeJoin(Paint.Join.ROUND);
+
+            leftDiamond.moveTo(54.6f, 77.9f);
+            leftDiamond.lineTo(48.5f, 84.0f);
+            leftDiamond.lineTo(24.5f, 60.0f);
+            leftDiamond.lineTo(48.5f, 36.0f);
+            leftDiamond.lineTo(72.5f, 60.0f);
+            leftDiamond.lineTo(65.4f, 67.1f);
+
+            rightDiamond.moveTo(65.4f, 42.1f);
+            rightDiamond.lineTo(71.5f, 36.0f);
+            rightDiamond.lineTo(95.5f, 60.0f);
+            rightDiamond.lineTo(71.5f, 84.0f);
+            rightDiamond.lineTo(47.5f, 60.0f);
+            rightDiamond.lineTo(54.6f, 52.9f);
+
+            sealDiamond.moveTo(0f, -6.0f);
+            sealDiamond.lineTo(6.0f, 0f);
+            sealDiamond.lineTo(0f, 6.0f);
+            sealDiamond.lineTo(-6.0f, 0f);
+            sealDiamond.close();
+
+            leftMeasure = new PathMeasure(leftDiamond, false);
+            rightMeasure = new PathMeasure(rightDiamond, false);
+            leftLen = leftMeasure.getLength();
+            rightLen = rightMeasure.getLength();
         }
 
         void setNightMode(boolean night) {
@@ -362,10 +392,31 @@ public class MainActivity extends AppCompatActivity {
             splashView = null;
         }
 
+        private float clamp01(float t) {
+            return Math.max(0f, Math.min(1f, t));
+        }
+
+        private float easeOutCubic(float t) {
+            float inv = 1f - clamp01(t);
+            return 1f - (inv * inv * inv);
+        }
+
         private float easeOutQuart(float t) {
-            float clamped = Math.max(0f, Math.min(1f, t));
-            float inv = 1f - clamped;
+            float inv = 1f - clamp01(t);
             return 1f - (inv * inv * inv * inv);
+        }
+
+        private float easeOutQuint(float t) {
+            float inv = 1f - clamp01(t);
+            return 1f - (inv * inv * inv * inv * inv);
+        }
+
+        private float easeOutSeal(float t) {
+            float p = clamp01(t);
+            float pm1 = p - 1f;
+            float c1 = 1.15f;
+            float c3 = c1 + 1f;
+            return 1f + c3 * pm1 * pm1 * pm1 + c1 * pm1 * pm1;
         }
 
         @Override
@@ -385,45 +436,81 @@ public class MainActivity extends AppCompatActivity {
                 return;
             }
 
+            float eExit = easeOutCubic(fp);
             if (fp > 0f) {
-                setAlpha(1f - fp);
+                setAlpha(1f - eExit);
             }
 
             int bg = nightMode ? COLOR_NIGHT : COLOR_DAY;
+            int inkColor = nightMode ? INK_NIGHT : INK_DAY;
+            int sealColor = nightMode ? SEAL_NIGHT : SEAL_DAY;
             canvas.drawColor(bg);
 
-            float eMain = easeOutQuart(elapsed / (float) INTRO_MS);
-            float eSub = easeOutQuart((elapsed - SUB_DELAY_MS) / (float) INTRO_MS);
-            float floatY = (!pageReady && fadeStartMs < 0L && elapsed > 780L)
-                ? (float) Math.sin((elapsed - 780L) / 360.0) * 2.4f
+            float breathe = (!pageReady && fadeStartMs < 0L && elapsed > INTRO_MS)
+                ? (float) Math.sin(((elapsed - INTRO_MS) / 900.0) * Math.PI * 2.0)
                 : 0f;
+
+            long animElapsed = Math.max(0L, elapsed - START_DELAY_MS);
+            float eSlide = easeOutQuint(animElapsed / 900f);
+            float eDraw = easeOutCubic(animElapsed / 820f);
+            float offset = 13.5f * (1f - eSlide) + breathe * 0.55f;
+            float drawFrac = 0.22f + 0.78f * eDraw;
 
             float density = getResources().getDisplayMetrics().density;
             float unit = (86f * density) / 120f;
-            float zoom = 1f + 0.05f * fp;
-            float exitLift = -4f * fp;
-
-            sailPaint.setColor(nightMode ? SAIL_NIGHT : SAIL_DAY);
+            float introZoom = 0.94f + 0.06f * easeOutQuart(animElapsed / 1000f);
+            float exitZoom = 1f + 0.06f * eExit;
+            float exitLift = -3.5f * eExit;
 
             canvas.save();
-            canvas.translate(getWidth() * 0.5f, getHeight() * 0.5f + floatY * density + exitLift * density);
-            canvas.scale(unit * zoom, unit * zoom);
+            canvas.translate(getWidth() * 0.5f, getHeight() * 0.5f + exitLift * density);
+            canvas.scale(unit * introZoom * exitZoom, unit * introZoom * exitZoom);
+            canvas.translate(-60f, -60f);
 
-            // 主帆
+            // 左右双菱相向运笔穿扣
+            inkPaint.setColor(inkColor);
+            inkPaint.setAlpha(Math.min(255, Math.round(255f * clamp01(animElapsed / 260f))));
+
             canvas.save();
-            sailPaint.setAlpha(Math.min(255, Math.round(255f * Math.min(1f, elapsed / 260f))));
-            canvas.translate(0f, 18f * (1f - eMain));
-            canvas.rotate(3.5f * (1f - eMain));
-            canvas.drawPath(mainPath, sailPaint);
+            canvas.translate(-offset, 0f);
+            segPath.rewind();
+            leftMeasure.getSegment(0f, leftLen * drawFrac, segPath, true);
+            canvas.drawPath(segPath, inkPaint);
             canvas.restore();
 
-            // 副翼（轻微滞后展开）
-            if (elapsed > 70L) {
+            canvas.save();
+            canvas.translate(offset, 0f);
+            segPath.rewind();
+            rightMeasure.getSegment(0f, rightLen * drawFrac, segPath, true);
+            canvas.drawPath(segPath, inkPaint);
+            canvas.restore();
+
+            // 落印瞬间朱砂微晕
+            if (animElapsed > 500L && animElapsed < 1140L) {
+                float pr = clamp01((animElapsed - 500f) / 620f);
+                float er = easeOutCubic(pr);
+                float haloScale = 1f + 1.15f * er;
                 canvas.save();
-                sailPaint.setAlpha(Math.min(255, Math.round(255f * Math.min(1f, (elapsed - 70L) / 280f))));
-                canvas.translate(7f * (1f - eSub), 15f * (1f - eSub));
-                canvas.rotate(-6.3f * (1f - eSub));
-                canvas.drawPath(subPath, sailPaint);
+                canvas.translate(60f, 60f);
+                canvas.scale(haloScale, haloScale);
+                haloPaint.setColor(sealColor);
+                haloPaint.setAlpha(Math.round(255f * 0.36f * (1f - er)));
+                canvas.drawPath(sealDiamond, haloPaint);
+                canvas.restore();
+            }
+
+            // 正心朱砂菱印轻旋归位
+            if (animElapsed > 420L) {
+                float pSeal = clamp01((animElapsed - 420f) / 560f);
+                float sScale = Math.max(0f, easeOutSeal(pSeal)) * (1f + breathe * 0.03f);
+                float sRotDeg = -26f * (1f - easeOutQuart(pSeal));
+                canvas.save();
+                canvas.translate(60f, 60f);
+                canvas.rotate(sRotDeg);
+                canvas.scale(sScale, sScale);
+                sealPaint.setColor(sealColor);
+                sealPaint.setAlpha(Math.min(255, Math.round(255f * clamp01(pSeal * 2.2f))));
+                canvas.drawPath(sealDiamond, sealPaint);
                 canvas.restore();
             }
 
