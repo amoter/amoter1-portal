@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 const SPLASH_SESSION_KEY = "amoter_splash_done";
-const SPLASH_TOTAL_MS = 2000;
+const SPLASH_TOTAL_MS = 1850;
 
 /**
  * 网页端「方胜交映」启动遮罩层：

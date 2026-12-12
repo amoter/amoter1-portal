@@ -847,14 +847,14 @@ html[data-theme="night"] .launch-splash-overlay {
 
 html[data-splash="active"] .launch-splash-overlay {
   display: flex;
-  animation: launch-overlay-fade 0.4s cubic-bezier(0.22, 1, 0.36, 1) 1.55s forwards;
+  animation: launch-overlay-fade 0.4s cubic-bezier(0.22, 1, 0.36, 1) 1.4s forwards;
 }
 
 html[data-splash="active"] .launch-splash-emblem {
   will-change: transform;
   animation:
     launch-emblem-enter 1s cubic-bezier(0.19, 1, 0.22, 1) 0.12s both,
-    launch-emblem-exit 0.4s cubic-bezier(0.22, 1, 0.36, 1) 1.55s forwards;
+    launch-emblem-exit 0.4s cubic-bezier(0.22, 1, 0.36, 1) 1.4s forwards;
 }
 
 html[data-splash="active"] .launch-fangsheng-left {

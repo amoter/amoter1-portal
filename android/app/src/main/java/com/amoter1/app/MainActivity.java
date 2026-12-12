@@ -300,7 +300,7 @@ public class MainActivity extends AppCompatActivity {
     private final class SplashOverlayView extends View {
         private static final long START_DELAY_MS = 100L;
         private static final long INTRO_MS = 1100L;
-        private static final long MIN_HOLD_MS = 1520L;
+        private static final long MIN_HOLD_MS = 1380L;
         private static final long MAX_WAIT_MS = 3800L;
         private static final long FADE_MS = 380L;
 
