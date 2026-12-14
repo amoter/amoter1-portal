@@ -9,6 +9,7 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PathMeasure;
+import android.graphics.RectF;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -27,10 +28,12 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import androidx.appcompat.app.AppCompatActivity;
+import java.util.Random;
 
 public class MainActivity extends AppCompatActivity {
     private static final String PREFS_NAME = "amoter_prefs";
     private static final String KEY_THEME = "theme";
+    private static final String KEY_LAST_SPLASH = "last_splash_variant";
     private static final String KEY_SESSION_COOKIE = "session_cookie";
     private static final String SITE_ORIGIN = "https://amoter1.com";
     private static final String SESSION_COOKIE_NAME = "amoter_session";
@@ -55,10 +58,13 @@ public class MainActivity extends AppCompatActivity {
 
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         boolean initialNight = "night".equals(prefs.getString(KEY_THEME, "day"));
+        int lastSplash = prefs.getInt(KEY_LAST_SPLASH, -1);
+        int splashVariant = pickNextSplashVariant(lastSplash);
+        prefs.edit().putInt(KEY_LAST_SPLASH, splashVariant).apply();
 
         rootLayout = new FrameLayout(this);
         webView = new WebView(this);
-        splashView = new SplashOverlayView(this, initialNight);
+        splashView = new SplashOverlayView(this, initialNight, splashVariant);
 
         FrameLayout.LayoutParams matchParent = new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -293,9 +299,24 @@ public class MainActivity extends AppCompatActivity {
         return super.onKeyDown(keyCode, event);
     }
 
+    private int pickNextSplashVariant(int lastVariant) {
+        int[] pool = new int[2];
+        int count = 0;
+        for (int i = 0; i < 3; i++) {
+            if (i != lastVariant && count < 2) {
+                pool[count++] = i;
+            }
+        }
+        if (count == 0) {
+            return new Random().nextInt(3);
+        }
+        return pool[new Random().nextInt(count)];
+    }
+
     /**
-     * 原生「方胜交映（双菱穿扣 · 朱心落印）」启动遮罩层：
-     * 左右双菱运笔相向穿插咬合，正心朱砂菱印轻旋落定并漾开微晕；页面就绪后丝滑淡出销毁。
+     * 原生「三式随机」启动遮罩层：
+     * 0 = 方胜交映 / 1 = 月洞远岫 / 2 = 海棠花窗
+     * 每次启动随机演绎其一（避开上一次），页面就绪后丝滑淡出销毁。
      */
     private final class SplashOverlayView extends View {
         private static final long START_DELAY_MS = 100L;
@@ -309,18 +330,28 @@ public class MainActivity extends AppCompatActivity {
         private static final int SEAL_DAY = Color.parseColor("#A8382B");
         private static final int SEAL_NIGHT = Color.parseColor("#C24638");
 
+        private final int variant;
         private final Paint inkPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint sealPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint haloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         private final Path leftDiamond = new Path();
         private final Path rightDiamond = new Path();
         private final Path sealDiamond = new Path();
+        private final Path moonClipPath = new Path();
+        private final Path hillFarPath = new Path();
+        private final Path hillNearPath = new Path();
+        private final Path begoniaHalf = new Path();
         private final Path segPath = new Path();
+        private final RectF moonOval = new RectF(22f, 22f, 98f, 98f);
+        private final RectF begoniaSealRect = new RectF(-8.4f, -8.4f, 8.4f, 8.4f);
         private final PathMeasure leftMeasure;
         private final PathMeasure rightMeasure;
+        private final PathMeasure begoniaMeasure;
         private final float leftLen;
         private final float rightLen;
+        private final float begoniaHalfLen;
 
         private final long startMs;
         private long fadeStartMs = -1L;
@@ -328,9 +359,10 @@ public class MainActivity extends AppCompatActivity {
         private boolean detached = false;
         private boolean nightMode;
 
-        SplashOverlayView(Context context, boolean initialNight) {
+        SplashOverlayView(Context context, boolean initialNight, int variant) {
             super(context);
             this.nightMode = initialNight;
+            this.variant = variant;
             this.startMs = SystemClock.uptimeMillis();
             setLayerType(LAYER_TYPE_HARDWARE, null);
 
@@ -339,12 +371,14 @@ public class MainActivity extends AppCompatActivity {
             inkPaint.setStrokeCap(Paint.Cap.ROUND);
             inkPaint.setStrokeJoin(Paint.Join.ROUND);
 
+            fillPaint.setStyle(Paint.Style.FILL);
             sealPaint.setStyle(Paint.Style.FILL);
 
             haloPaint.setStyle(Paint.Style.STROKE);
             haloPaint.setStrokeWidth(1.5f);
             haloPaint.setStrokeJoin(Paint.Join.ROUND);
 
+            // 0: 方胜交映
             leftDiamond.moveTo(54.6f, 77.9f);
             leftDiamond.lineTo(48.5f, 84.0f);
             leftDiamond.lineTo(24.5f, 60.0f);
@@ -365,10 +399,35 @@ public class MainActivity extends AppCompatActivity {
             sealDiamond.lineTo(-6.0f, 0f);
             sealDiamond.close();
 
+            // 1: 月洞远岫
+            moonClipPath.addCircle(60f, 60f, 38f, Path.Direction.CW);
+
+            hillFarPath.moveTo(10f, 75f);
+            hillFarPath.cubicTo(34f, 60f, 54f, 61f, 74f, 71f);
+            hillFarPath.cubicTo(86f, 66f, 98f, 63f, 112f, 65f);
+            hillFarPath.lineTo(112f, 108f);
+            hillFarPath.lineTo(10f, 108f);
+            hillFarPath.close();
+
+            hillNearPath.moveTo(8f, 84f);
+            hillNearPath.cubicTo(44f, 76f, 68f, 63f, 112f, 71f);
+            hillNearPath.lineTo(112f, 108f);
+            hillNearPath.lineTo(8f, 108f);
+            hillNearPath.close();
+
+            // 2: 海棠花窗（由顶部花冠 (60,23.8) 顺时针至底部 (60,96.2) 的半瓣对称轮廓）
+            begoniaHalf.arcTo(new RectF(46.2f, 23.8f, 73.8f, 51.4f), -90f, 90f, true);
+            begoniaHalf.arcTo(new RectF(55.54f, 36.86f, 83.14f, 64.46f), -71.14f, 52.28f, false);
+            begoniaHalf.arcTo(new RectF(68.6f, 46.2f, 96.2f, 73.8f), -90f, 180f, false);
+            begoniaHalf.arcTo(new RectF(55.54f, 55.54f, 83.14f, 83.14f), 18.86f, 52.28f, false);
+            begoniaHalf.arcTo(new RectF(46.2f, 68.6f, 73.8f, 96.2f), 0f, 90f, false);
+
             leftMeasure = new PathMeasure(leftDiamond, false);
             rightMeasure = new PathMeasure(rightDiamond, false);
+            begoniaMeasure = new PathMeasure(begoniaHalf, false);
             leftLen = leftMeasure.getLength();
             rightLen = rightMeasure.getLength();
+            begoniaHalfLen = begoniaMeasure.getLength();
         }
 
         void setNightMode(boolean night) {
@@ -451,11 +510,6 @@ public class MainActivity extends AppCompatActivity {
                 : 0f;
 
             long animElapsed = Math.max(0L, elapsed - START_DELAY_MS);
-            float eSlide = easeOutQuint(animElapsed / 900f);
-            float eDraw = easeOutCubic(animElapsed / 820f);
-            float offset = 13.5f * (1f - eSlide) + breathe * 0.55f;
-            float drawFrac = 0.22f + 0.78f * eDraw;
-
             float density = getResources().getDisplayMetrics().density;
             float unit = (86f * density) / 120f;
             float introZoom = 0.94f + 0.06f * easeOutQuart(animElapsed / 1000f);
@@ -467,8 +521,26 @@ public class MainActivity extends AppCompatActivity {
             canvas.scale(unit * introZoom * exitZoom, unit * introZoom * exitZoom);
             canvas.translate(-60f, -60f);
 
-            // 左右双菱相向运笔穿扣
+            if (variant == 1) {
+                drawMoonGate(canvas, animElapsed, breathe, inkColor, sealColor);
+            } else if (variant == 2) {
+                drawBegonia(canvas, animElapsed, breathe, inkColor, sealColor);
+            } else {
+                drawFangsheng(canvas, animElapsed, breathe, inkColor, sealColor);
+            }
+
+            canvas.restore();
+            postInvalidateOnAnimation();
+        }
+
+        private void drawFangsheng(Canvas canvas, long animElapsed, float breathe, int inkColor, int sealColor) {
+            float eSlide = easeOutQuint(animElapsed / 900f);
+            float eDraw = easeOutCubic(animElapsed / 820f);
+            float offset = 13.5f * (1f - eSlide) + breathe * 0.55f;
+            float drawFrac = 0.22f + 0.78f * eDraw;
+
             inkPaint.setColor(inkColor);
+            inkPaint.setStrokeWidth(5.2f);
             inkPaint.setAlpha(Math.min(255, Math.round(255f * clamp01(animElapsed / 260f))));
 
             canvas.save();
@@ -485,7 +557,6 @@ public class MainActivity extends AppCompatActivity {
             canvas.drawPath(segPath, inkPaint);
             canvas.restore();
 
-            // 落印瞬间朱砂微晕
             if (animElapsed > 500L && animElapsed < 1140L) {
                 float pr = clamp01((animElapsed - 500f) / 620f);
                 float er = easeOutCubic(pr);
@@ -499,7 +570,6 @@ public class MainActivity extends AppCompatActivity {
                 canvas.restore();
             }
 
-            // 正心朱砂菱印轻旋归位
             if (animElapsed > 420L) {
                 float pSeal = clamp01((animElapsed - 420f) / 560f);
                 float sScale = Math.max(0f, easeOutSeal(pSeal)) * (1f + breathe * 0.03f);
@@ -513,9 +583,104 @@ public class MainActivity extends AppCompatActivity {
                 canvas.drawPath(sealDiamond, sealPaint);
                 canvas.restore();
             }
+        }
+
+        private void drawMoonGate(Canvas canvas, long animElapsed, float breathe, int inkColor, int sealColor) {
+            float eRing = easeOutQuart(animElapsed / 800f);
+
+            canvas.save();
+            canvas.clipPath(moonClipPath);
+
+            if (animElapsed > 260L) {
+                float pSun = clamp01((animElapsed - 260f) / 720f);
+                float eSun = easeOutQuart(pSun);
+                float sunY = 66f - 22f * eSun + breathe * 0.5f;
+                float sunR = 9.4f * (0.76f + 0.24f * eSun);
+                sealPaint.setColor(sealColor);
+                sealPaint.setAlpha(Math.min(255, Math.round(255f * clamp01(pSun * 1.9f))));
+                canvas.drawCircle(46f, sunY, sunR, sealPaint);
+            }
+
+            if (animElapsed > 100L) {
+                float pFar = clamp01((animElapsed - 100f) / 780f);
+                float eFar = easeOutQuart(pFar);
+                canvas.save();
+                canvas.translate(7f * (1f - eFar) - breathe * 0.7f, 22f * (1f - eFar));
+                fillPaint.setColor(inkColor);
+                fillPaint.setAlpha(Math.round(255f * 0.34f * clamp01(pFar * 1.8f)));
+                canvas.drawPath(hillFarPath, fillPaint);
+                canvas.restore();
+            }
+
+            if (animElapsed > 180L) {
+                float pNear = clamp01((animElapsed - 180f) / 780f);
+                float eNear = easeOutQuart(pNear);
+                canvas.save();
+                canvas.translate(-6f * (1f - eNear) + breathe * 0.5f, 26f * (1f - eNear));
+                fillPaint.setColor(inkColor);
+                fillPaint.setAlpha(Math.min(255, Math.round(255f * clamp01(pNear * 2.0f))));
+                canvas.drawPath(hillNearPath, fillPaint);
+                canvas.restore();
+            }
 
             canvas.restore();
-            postInvalidateOnAnimation();
+
+            if (eRing > 0.005f) {
+                inkPaint.setColor(inkColor);
+                inkPaint.setStrokeWidth(4.4f);
+                inkPaint.setAlpha(Math.min(255, Math.round(255f * clamp01(animElapsed / 220f))));
+                canvas.drawArc(moonOval, -130f, 360f * eRing, false, inkPaint);
+            }
+        }
+
+        private void drawBegonia(Canvas canvas, long animElapsed, float breathe, int inkColor, int sealColor) {
+            float eWin = easeOutQuart(animElapsed / 860f);
+            float winScale = (0.89f + 0.11f * eWin) * (1f + breathe * 0.008f);
+
+            inkPaint.setColor(inkColor);
+            inkPaint.setStrokeWidth(5.0f);
+            inkPaint.setAlpha(Math.min(255, Math.round(255f * clamp01(animElapsed / 240f))));
+
+            canvas.save();
+            canvas.translate(60f, 60f);
+            canvas.scale(winScale, winScale);
+            canvas.translate(-60f, -60f);
+
+            segPath.rewind();
+            begoniaMeasure.getSegment(0f, begoniaHalfLen * eWin, segPath, true);
+            canvas.drawPath(segPath, inkPaint);
+
+            canvas.rotate(180f, 60f, 60f);
+            canvas.drawPath(segPath, inkPaint);
+            canvas.restore();
+
+            if (animElapsed > 460L && animElapsed < 1100L) {
+                float pr = clamp01((animElapsed - 460f) / 620f);
+                float er = easeOutCubic(pr);
+                float haloScale = 1f + 0.9f * er;
+                canvas.save();
+                canvas.translate(60f, 60f);
+                canvas.rotate(45f);
+                canvas.scale(haloScale, haloScale);
+                haloPaint.setColor(sealColor);
+                haloPaint.setAlpha(Math.round(255f * 0.32f * (1f - er)));
+                canvas.drawRoundRect(begoniaSealRect, 3.2f, 3.2f, haloPaint);
+                canvas.restore();
+            }
+
+            if (animElapsed > 380L) {
+                float pSeal = clamp01((animElapsed - 380f) / 560f);
+                float sScale = Math.max(0f, easeOutSeal(pSeal)) * (1f + breathe * 0.032f);
+                float rotDeg = 45f * easeOutQuart(pSeal);
+                canvas.save();
+                canvas.translate(60f, 60f);
+                canvas.rotate(rotDeg);
+                canvas.scale(sScale, sScale);
+                sealPaint.setColor(sealColor);
+                sealPaint.setAlpha(Math.min(255, Math.round(255f * clamp01(pSeal * 2.2f))));
+                canvas.drawRoundRect(begoniaSealRect, 3.2f, 3.2f, sealPaint);
+                canvas.restore();
+            }
         }
     }
 }

@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   },
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{if(localStorage.getItem("amoter_theme")==="night"){document.documentElement.dataset.theme="night";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#18191d");}if(!("AmoterBridge" in window)&&!sessionStorage.getItem("amoter_splash_done")&&!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)){document.documentElement.dataset.splash="active";}}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{if(localStorage.getItem("amoter_theme")==="night"){document.documentElement.dataset.theme="night";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#18191d");}if(!("AmoterBridge" in window)&&!sessionStorage.getItem("amoter_splash_done")&&!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)){var pool=["fangsheng","moongate","begonia"],last="";try{last=localStorage.getItem("amoter_splash_last")||"";}catch(e){}var choices=pool.filter(function(x){return x!==last;});var v=choices[Math.floor(Math.random()*choices.length)]||"moongate";try{localStorage.setItem("amoter_splash_last",v);}catch(e){}document.documentElement.dataset.splash="active";document.documentElement.dataset.splashVariant=v;}}catch(e){}})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

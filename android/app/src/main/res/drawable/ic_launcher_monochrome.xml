@@ -4,19 +4,21 @@
     android:height="108dp"
     android:viewportWidth="180"
     android:viewportHeight="180">
+    <group>
+        <clip-path android:pathData="M90,52 A38,38 0 1,1 90,128 A38,38 0 1,1 90,52 Z" />
+        <path
+            android:fillColor="#000000"
+            android:pathData="M76,64.6 A9.4,9.4 0 1,1 76,83.4 A9.4,9.4 0 1,1 76,64.6 Z" />
+        <path
+            android:fillAlpha="0.34"
+            android:fillColor="#000000"
+            android:pathData="M48,105 C66,90 84,91 104,101 C115,96 126,93 135,95 L135,134 L48,134 Z" />
+        <path
+            android:fillColor="#000000"
+            android:pathData="M46,114 C74,106 98,93 134,101 L134,134 L46,134 Z" />
+    </group>
     <path
-        android:pathData="M84.6,107.9 L78.5,114 L54.5,90 L78.5,66 L102.5,90 L95.4,97.1"
+        android:pathData="M90,52 A38,38 0 1,1 90,128 A38,38 0 1,1 90,52 Z"
         android:strokeColor="#000000"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:strokeWidth="5.2" />
-    <path
-        android:pathData="M95.4,72.1 L101.5,66 L125.5,90 L101.5,114 L77.5,90 L84.6,82.9"
-        android:strokeColor="#000000"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:strokeWidth="5.2" />
-    <path
-        android:fillColor="#000000"
-        android:pathData="M90,84 L96,90 L90,96 L84,90 Z" />
+        android:strokeWidth="4.4" />
 </vector>

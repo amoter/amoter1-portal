@@ -833,7 +833,7 @@ button:active .home-seal-box {
   }
 }
 
-/* ==================== 全站首访「方胜交映」启动遮罩动效 ==================== */
+/* ==================== 全站首访三式随机启动遮罩动效 ==================== */
 .launch-splash-overlay {
   --splash-vermilion: #a8382b;
   display: none;
@@ -845,9 +845,20 @@ html[data-theme="night"] .launch-splash-overlay {
   --splash-vermilion: #c24638;
 }
 
+.launch-splash-emblem {
+  display: none;
+}
+
 html[data-splash="active"] .launch-splash-overlay {
   display: flex;
   animation: launch-overlay-fade 0.4s cubic-bezier(0.22, 1, 0.36, 1) 1.4s forwards;
+}
+
+html[data-splash="active"][data-splash-variant="fangsheng"] .launch-splash-emblem[data-variant="fangsheng"],
+html[data-splash="active"]:not([data-splash-variant]) .launch-splash-emblem[data-variant="fangsheng"],
+html[data-splash="active"][data-splash-variant="moongate"] .launch-splash-emblem[data-variant="moongate"],
+html[data-splash="active"][data-splash-variant="begonia"] .launch-splash-emblem[data-variant="begonia"] {
+  display: block;
 }
 
 html[data-splash="active"] .launch-splash-emblem {
@@ -857,32 +868,84 @@ html[data-splash="active"] .launch-splash-emblem {
     launch-emblem-exit 0.4s cubic-bezier(0.22, 1, 0.36, 1) 1.4s forwards;
 }
 
-html[data-splash="active"] .launch-fangsheng-left {
+/* 变体 1：方胜交映 */
+html[data-splash="active"][data-splash-variant="fangsheng"] .launch-fangsheng-left,
+html[data-splash="active"]:not([data-splash-variant]) .launch-fangsheng-left {
   transform-box: view-box;
   stroke-dasharray: 100;
   will-change: transform, opacity, stroke-dashoffset;
   animation: launch-diamond-left 0.9s cubic-bezier(0.19, 1, 0.22, 1) 0.12s both;
 }
 
-html[data-splash="active"] .launch-fangsheng-right {
+html[data-splash="active"][data-splash-variant="fangsheng"] .launch-fangsheng-right,
+html[data-splash="active"]:not([data-splash-variant]) .launch-fangsheng-right {
   transform-box: view-box;
   stroke-dasharray: 100;
   will-change: transform, opacity, stroke-dashoffset;
   animation: launch-diamond-right 0.9s cubic-bezier(0.19, 1, 0.22, 1) 0.12s both;
 }
 
-html[data-splash="active"] .launch-fangsheng-seal {
+html[data-splash="active"][data-splash-variant="fangsheng"] .launch-fangsheng-seal,
+html[data-splash="active"]:not([data-splash-variant]) .launch-fangsheng-seal {
   transform-box: fill-box;
   transform-origin: center;
   will-change: transform, opacity;
   animation: launch-seal-drop 0.56s cubic-bezier(0.22, 1.24, 0.36, 1) 0.54s both;
 }
 
-html[data-splash="active"] .launch-fangsheng-halo {
+html[data-splash="active"][data-splash-variant="fangsheng"] .launch-fangsheng-halo,
+html[data-splash="active"]:not([data-splash-variant]) .launch-fangsheng-halo {
   transform-box: fill-box;
   transform-origin: center;
   will-change: transform, opacity;
   animation: launch-seal-halo 0.64s cubic-bezier(0.22, 1, 0.36, 1) 0.62s both;
+}
+
+/* 变体 2：月洞远岫 */
+html[data-splash="active"][data-splash-variant="moongate"] .launch-moongate-ring {
+  transform-origin: 60px 60px;
+  stroke-dasharray: 100;
+  will-change: opacity, stroke-dashoffset;
+  animation: launch-moongate-ring 0.8s cubic-bezier(0.19, 1, 0.22, 1) 0.12s both;
+}
+
+html[data-splash="active"][data-splash-variant="moongate"] .launch-moongate-far {
+  will-change: transform, opacity;
+  animation: launch-moongate-far 0.78s cubic-bezier(0.19, 1, 0.22, 1) 0.22s both;
+}
+
+html[data-splash="active"][data-splash-variant="moongate"] .launch-moongate-near {
+  will-change: transform, opacity;
+  animation: launch-moongate-near 0.78s cubic-bezier(0.19, 1, 0.22, 1) 0.3s both;
+}
+
+html[data-splash="active"][data-splash-variant="moongate"] .launch-moongate-sun {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: launch-moongate-sun 0.72s cubic-bezier(0.19, 1, 0.22, 1) 0.38s both;
+}
+
+/* 变体 3：海棠花窗 */
+html[data-splash="active"][data-splash-variant="begonia"] .launch-begonia-frame {
+  transform-origin: 60px 60px;
+  stroke-dashoffset: -9.7;
+  will-change: transform, opacity, stroke-dasharray;
+  animation: launch-begonia-frame 0.86s cubic-bezier(0.19, 1, 0.22, 1) 0.12s both;
+}
+
+html[data-splash="active"][data-splash-variant="begonia"] .launch-begonia-seal {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: launch-begonia-seal 0.56s cubic-bezier(0.22, 1.24, 0.36, 1) 0.5s both;
+}
+
+html[data-splash="active"][data-splash-variant="begonia"] .launch-begonia-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: launch-begonia-halo 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.58s both;
 }
 
 @keyframes launch-emblem-enter {
@@ -957,6 +1020,105 @@ html[data-splash="active"] .launch-fangsheng-halo {
   100% {
     opacity: 0;
     transform: scale(2.15);
+  }
+}
+
+@keyframes launch-moongate-ring {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 100;
+    transform: rotate(-130deg);
+  }
+  22% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+    transform: rotate(-130deg);
+  }
+}
+
+@keyframes launch-moongate-far {
+  0% {
+    opacity: 0;
+    transform: translate(7px, 22px);
+  }
+  40% {
+    opacity: 0.34;
+  }
+  100% {
+    opacity: 0.34;
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes launch-moongate-near {
+  0% {
+    opacity: 0;
+    transform: translate(-6px, 26px);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes launch-moongate-sun {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.76);
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes launch-begonia-frame {
+  0% {
+    opacity: 0;
+    stroke-dasharray: 0 50;
+    transform: scale(0.89);
+  }
+  24% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    stroke-dasharray: 50 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes launch-begonia-seal {
+  0% {
+    opacity: 0;
+    transform: rotate(0deg) scale(0.18);
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(45deg) scale(1);
+  }
+}
+
+@keyframes launch-begonia-halo {
+  0% {
+    opacity: 0.32;
+    transform: rotate(45deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(45deg) scale(1.9);
   }
 }
 
